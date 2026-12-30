@@ -10,8 +10,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 body {
   width: 100%;
@@ -19,7 +32,7 @@ body {
   height: 100dvh;
   overflow: hidden;
   background: #080d24;
-  color: #fff0fa;
+  color: white;
   font-family: "Cairo", sans-serif;
 }
 
@@ -31,7 +44,120 @@ body {
 
 canvas {
   display: block;
-  touch-action: none;
+}
+
+#lockScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 40%, #33264d 0%, #11152e 45%, #050918 100%);
+  transition: opacity 1.1s ease, visibility 1.1s ease;
+}
+
+#lockScreen.unlocked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lock-icon {
+  font-size: 45px;
+  margin-bottom: 20px;
+  color: #ffc6e9;
+  text-shadow: 0 0 25px #e77abd;
+}
+
+.small-title {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #d5a8d2;
+  margin-bottom: 10px;
+}
+
+.lock-title {
+  font-family: "Amiri", serif;
+  font-size: clamp(40px, 10vw, 62px);
+  color: #ffe3f3;
+  text-shadow: 0 0 25px #c96bb2;
+}
+
+.lock-subtitle {
+  font-family: "Amiri", serif;
+  color: #e1c8e2;
+  font-size: 21px;
+  margin-top: 8px;
+}
+
+.hint {
+  margin-top: 30px;
+  color: #ffbde0;
+  font-size: 15px;
+}
+
+.dots {
+  display: flex;
+  direction: ltr;
+  gap: 19px;
+  margin: 23px 0;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #f2b8df;
+  background: transparent;
+  transition: .2s;
+}
+
+.dot.filled {
+  background: #ffb2dc;
+  box-shadow: 0 0 15px #ff8acb;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 68px);
+  gap: 12px;
+  direction: ltr;
+  margin-top: 5px;
+}
+
+.key {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 210, 240, .2);
+  background: rgba(255, 255, 255, .07);
+  color: white;
+  font-size: 22px;
+  font-family: "Cairo", sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: .2s;
+}
+
+.key:active {
+  background: #a44e91;
+  transform: scale(.92);
+}
+
+.key.empty {
+  visibility: hidden;
+}
+
+#message {
+  min-height: 28px;
+  margin-top: 15px;
+  color: #ffb7db;
+  font-size: 12px;
 }
 
 #intro {
@@ -40,59 +166,55 @@ canvas {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   text-align: center;
   padding: 25px;
-  background:
-    radial-gradient(circle at center, rgba(40, 35, 83, .82), rgba(5, 10, 29, .98));
-  transition: opacity 1.2s ease, visibility 1.2s ease;
+  background: radial-gradient(circle, rgba(35,25,70,.8), rgba(5,10,29,.95));
+  opacity: 0;
+  visibility: hidden;
+  transition: 1s;
+}
+
+#intro.show {
+  opacity: 1;
+  visibility: visible;
 }
 
 #intro.hide {
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
-}
-
-.kicker {
-  color: #e9b5e2;
-  font-size: 13px;
-  letter-spacing: 4px;
 }
 
 .intro-heart {
-  font-size: 42px;
   color: #ff83c5;
-  margin: 15px;
+  font-size: 42px;
+  margin: 12px;
   animation: pulse 1.4s infinite;
 }
 
-h1 {
+#intro h1 {
   font-family: "Amiri", serif;
-  font-size: clamp(65px, 15vw, 100px);
+  font-size: 85px;
   color: #ffe0f2;
   text-shadow: 0 0 35px #db78c7;
 }
 
 .intro-text {
   font-family: "Amiri", serif;
-  font-size: 23px;
+  font-size: 22px;
   color: #e8c8e7;
-  margin-top: 8px;
 }
 
 #enterBtn {
-  margin-top: 35px;
+  margin-top: 30px;
   padding: 13px 35px;
-  border: 1px solid rgba(255, 200, 235, .6);
+  border: 1px solid rgba(255,200,235,.6);
   border-radius: 50px;
-  background: linear-gradient(135deg, #e77cbb, #7950a8);
+  background: linear-gradient(135deg,#e77cbb,#7950a8);
   color: white;
-  font-family: "Cairo", sans-serif;
-  font-size: 15px;
+  font-family: "Cairo",sans-serif;
   cursor: pointer;
-  box-shadow: 0 0 30px rgba(226, 117, 190, .3);
 }
 
 #dedication {
@@ -102,20 +224,20 @@ h1 {
   left: 50%;
   width: 94%;
   text-align: center;
-  transform: translate(-50%, 20px);
+  transform: translate(-50%,20px);
   opacity: 0;
   pointer-events: none;
-  transition: 1.5s ease;
+  transition: 1.5s;
 }
 
 #dedication.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%,0);
 }
 
 .phrase {
-  font-family: "Amiri", serif;
-  font-size: clamp(27px, 6vw, 43px);
+  font-family: "Amiri",serif;
+  font-size: clamp(27px,6vw,43px);
   color: #ffe0f2;
   text-shadow: 0 0 25px #e47cbf;
 }
@@ -147,11 +269,11 @@ h1 {
 
 #hud button {
   padding: 9px 13px;
-  border: 1px solid rgba(255, 190, 230, .3);
+  border: 1px solid rgba(255,190,230,.3);
   border-radius: 30px;
-  background: rgba(17, 20, 49, .85);
+  background: rgba(17,20,49,.85);
   color: #ffe0f2;
-  font-family: "Cairo", sans-serif;
+  font-family: "Cairo",sans-serif;
   font-size: 11px;
   cursor: pointer;
 }
@@ -160,28 +282,71 @@ h1 {
   50% { transform: scale(1.2); }
 }
 
-@media (max-height: 600px) {
-  #dedication { bottom: 85px; }
-  h1 { font-size: 58px; }
-}
-</style>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+@media(max-height: 700px) {
+  .keypad {
+    gap: 7px;
+  }
+  .key {
+    width: 58px;
+    height: 58px;
   }
 }
-</script>
+</style>
 </head>
 
 <body>
 
 <div id="app"></div>
 
+<!-- PASSWORD SCREEN -->
+<section id="lockScreen">
+
+  <div class="lock-icon">♡</div>
+
+  <div class="small-title">A SECRET GIFT FOR YOU</div>
+
+  <h1 class="lock-title">مرحباً فطوم</h1>
+
+  <p class="lock-subtitle">
+    هذه الهدية لشخص واحد فقط...
+  </p>
+
+  <p class="hint">
+    وش رمز تلفونج يا فطوم؟ 🤭
+  </p>
+
+  <div class="dots">
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <div class="keypad">
+    <button class="key" data-number="1">1</button>
+    <button class="key" data-number="2">2</button>
+    <button class="key" data-number="3">3</button>
+
+    <button class="key" data-number="4">4</button>
+    <button class="key" data-number="5">5</button>
+    <button class="key" data-number="6">6</button>
+
+    <button class="key" data-number="7">7</button>
+    <button class="key" data-number="8">8</button>
+    <button class="key" data-number="9">9</button>
+
+    <button class="key empty"></button>
+    <button class="key" data-number="0">0</button>
+    <button class="key" id="deleteBtn">⌫</button>
+  </div>
+
+  <p id="message">أربع أرقام تفصلج عن هديتج ♥</p>
+
+</section>
+
+<!-- INTRO -->
 <section id="intro">
-  <div class="kicker">A LITTLE WORLD MADE FOR YOU</div>
+  <div class="small-title">A LITTLE WORLD MADE FOR YOU</div>
   <div class="intro-heart">♥</div>
   <h1>فطوم</h1>
   <p class="intro-text">هناك شيء جميل ينتظركِ...</p>
@@ -199,6 +364,65 @@ h1 {
   <button id="audioBtn">تشغيل الأغنية ♫</button>
 </div>
 
+<script>
+const correctCode = "0306";
+let enteredCode = "";
+
+const dots = document.querySelectorAll(".dot");
+const message = document.getElementById("message");
+const lockScreen = document.getElementById("lockScreen");
+const intro = document.getElementById("intro");
+
+function updateDots() {
+  dots.forEach((dot, index) => {
+    dot.classList.toggle("filled", index < enteredCode.length);
+  });
+}
+
+function unlock() {
+  lockScreen.classList.add("unlocked");
+
+  setTimeout(() => {
+    intro.classList.add("show");
+  }, 900);
+}
+
+function checkCode() {
+  if (enteredCode.length !== 4) return;
+
+  if (enteredCode === correctCode) {
+    message.textContent = "عرفتي الرمز يا فطوم... ♥";
+
+    setTimeout(unlock, 500);
+  } else {
+    message.textContent = "مو هذا الرمز، حاولي مرة ثانية 🤭";
+
+    setTimeout(() => {
+      enteredCode = "";
+      updateDots();
+      message.textContent = "أربع أرقام تفصلج عن هديتج ♥";
+    }, 850);
+  }
+}
+
+document.querySelectorAll("[data-number]").forEach(button => {
+  button.addEventListener("click", () => {
+    if (enteredCode.length >= 4) return;
+
+    enteredCode += button.dataset.number;
+    updateDots();
+    checkCode();
+  });
+});
+
+document.getElementById("deleteBtn").addEventListener("click", () => {
+  enteredCode = enteredCode.slice(0, -1);
+  updateDots();
+});
+
+</script>
+
 <script type="module" src="./app.js"></script>
+
 </body>
 </html>
