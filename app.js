@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 // ==========================================
-// 1) الأغنية (ارفع ملفك باسم song.mp3 بجانب index.html)
+// 1) اللحن المرفوع في المستودع
 // ==========================================
-const SONG_URL = "./song.mp3";
+const SONG_URL = "./v14044g50000d9gkigfog65gidgurl1g.mov";
 const audio = new Audio(SONG_URL);
 audio.loop = true;
 audio.preload = "auto";
@@ -16,10 +16,10 @@ async function startAudio() {
   try {
     await audio.play();
     isPlayingAudio = true;
-    audioBtn.textContent = "إيقاف الأغنية";
+    audioBtn.textContent = "إيقاف اللحن";
   } catch {
     isPlayingAudio = false;
-    audioBtn.textContent = "تشغيل الأغنية";
+    audioBtn.textContent = "تشغيل اللحن";
   }
 }
 
@@ -29,7 +29,7 @@ audioBtn.addEventListener("click", async () => {
   } else {
     audio.pause();
     isPlayingAudio = false;
-    audioBtn.textContent = "تشغيل الأغنية";
+    audioBtn.textContent = "تشغيل اللحن";
   }
 });
 
@@ -257,6 +257,7 @@ function enterSite() {
 }
 
 enterBtn.addEventListener("click", enterSite);
+enterBtn.addEventListener("pointerup", enterSite);
 
 document.getElementById("replayBtn").addEventListener("click", () => {
   startBuild();
