@@ -2,236 +2,203 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#100b19">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d24">
+<title>A Flower For Fatoom ♥</title>
 
-  <title>إلى فطوم ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+body {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #080d24;
+  color: #fff0fa;
+  font-family: "Cairo", sans-serif;
+}
 
-    body {
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background: radial-gradient(ellipse at 50% 40%, #25152d, #100b19 70%);
-      color: #fff0f7;
-      font-family: "Cairo", sans-serif;
-    }
+#app {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
 
-    #app {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-    }
+canvas {
+  display: block;
+  touch-action: none;
+}
 
-    canvas {
-      display: block;
-      touch-action: none;
-    }
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 25px;
+  background:
+    radial-gradient(circle at center, rgba(40, 35, 83, .82), rgba(5, 10, 29, .98));
+  transition: opacity 1.2s ease, visibility 1.2s ease;
+}
 
-    #code-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      padding: 15px;
-      color: rgba(255, 182, 215, 0.08);
-      font-size: 12px;
-      white-space: pre-wrap;
-      pointer-events: none;
-    }
+#intro.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 
-    #intro {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 25px;
-      background:
-        radial-gradient(circle at center, rgba(83, 39, 73, .78), rgba(12, 9, 20, .98));
-      backdrop-filter: blur(14px);
-      transition: opacity .8s ease, visibility .8s ease;
-    }
+.kicker {
+  color: #e9b5e2;
+  font-size: 13px;
+  letter-spacing: 4px;
+}
 
-    #intro.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+.intro-heart {
+  font-size: 42px;
+  color: #ff83c5;
+  margin: 15px;
+  animation: pulse 1.4s infinite;
+}
 
-    .small-title {
-      color: #f9a8d4;
-      font-size: 15px;
-      letter-spacing: 3px;
-      margin-bottom: 18px;
-    }
+h1 {
+  font-family: "Amiri", serif;
+  font-size: clamp(65px, 15vw, 100px);
+  color: #ffe0f2;
+  text-shadow: 0 0 35px #db78c7;
+}
 
-    .intro-heart {
-      font-size: 43px;
-      color: #ff7eb9;
-      animation: heartbeat 1.4s infinite;
-      margin-bottom: 10px;
-    }
+.intro-text {
+  font-family: "Amiri", serif;
+  font-size: 23px;
+  color: #e8c8e7;
+  margin-top: 8px;
+}
 
-    .intro-name {
-      font-family: "Amiri", serif;
-      font-size: clamp(65px, 17vw, 100px);
-      line-height: 1.3;
-      color: #ffe4f1;
-      text-shadow: 0 0 35px rgba(255, 126, 185, .4);
-    }
+#enterBtn {
+  margin-top: 35px;
+  padding: 13px 35px;
+  border: 1px solid rgba(255, 200, 235, .6);
+  border-radius: 50px;
+  background: linear-gradient(135deg, #e77cbb, #7950a8);
+  color: white;
+  font-family: "Cairo", sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(226, 117, 190, .3);
+}
 
-    .intro-message {
-      font-family: "Amiri", serif;
-      font-size: 23px;
-      color: #eac3d9;
-      margin-top: 8px;
-    }
+#dedication {
+  position: fixed;
+  z-index: 5;
+  bottom: 100px;
+  left: 50%;
+  width: 94%;
+  text-align: center;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 1.5s ease;
+}
 
-    #enterBtn {
-      margin-top: 38px;
-      padding: 13px 35px;
-      border: 1px solid rgba(255, 190, 220, .6);
-      border-radius: 40px;
-      background: linear-gradient(135deg, #e879ae, #9d427f);
-      color: white;
-      font-family: "Cairo", sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      box-shadow: 0 10px 40px rgba(232, 121, 174, .3);
-      cursor: pointer;
-      transition: transform .25s;
-    }
+#dedication.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 
-    #enterBtn:active {
-      transform: scale(.94);
-    }
+.phrase {
+  font-family: "Amiri", serif;
+  font-size: clamp(27px, 6vw, 43px);
+  color: #ffe0f2;
+  text-shadow: 0 0 25px #e47cbf;
+}
 
-    .title {
-      position: fixed;
-      z-index: 5;
-      bottom: 105px;
-      left: 50%;
-      transform: translate(-50%, 15px);
-      width: 95%;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: 1.2s ease;
-      text-shadow: 0 4px 25px rgba(255, 126, 185, .5);
-    }
+.subtitle {
+  font-size: 11px;
+  color: #d8c4e7;
+}
 
-    .title.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
+#hud {
+  position: fixed;
+  z-index: 6;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  width: 96%;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: .6s;
+}
 
-    .phrase {
-      font-family: "Amiri", serif;
-      font-size: clamp(27px, 6vw, 43px);
-      color: #ffe4f1;
-    }
+#hud.show {
+  opacity: 1;
+  pointer-events: auto;
+}
 
-    .subtitle {
-      color: #eab8d5;
-      font-size: 12px;
-      margin-top: 4px;
-    }
+#hud button {
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 190, 230, .3);
+  border-radius: 30px;
+  background: rgba(17, 20, 49, .85);
+  color: #ffe0f2;
+  font-family: "Cairo", sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
 
-    .hud {
-      position: fixed;
-      z-index: 8;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      width: 96%;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .5s;
-    }
+@keyframes pulse {
+  50% { transform: scale(1.2); }
+}
 
-    .hud.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
+@media (max-height: 600px) {
+  #dedication { bottom: 85px; }
+  h1 { font-size: 58px; }
+}
+</style>
 
-    .hud button {
-      border: 1px solid rgba(255, 180, 215, .3);
-      background: rgba(37, 21, 45, .85);
-      color: #ffd7e9;
-      padding: 9px 13px;
-      border-radius: 25px;
-      font-family: "Cairo", sans-serif;
-      font-size: 11px;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-    }
-
-    @keyframes heartbeat {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.2); }
-    }
-
-    @media (max-height: 650px) {
-      .intro-name { font-size: 60px; }
-      #enterBtn { margin-top: 20px; }
-      .title { bottom: 95px; }
-    }
-  </style>
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
-    }
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
   }
-  </script>
+}
+</script>
 </head>
 
 <body>
 
-  <pre id="code-bg"></pre>
+<div id="app"></div>
 
-  <div id="app"></div>
+<section id="intro">
+  <div class="kicker">A LITTLE WORLD MADE FOR YOU</div>
+  <div class="intro-heart">♥</div>
+  <h1>فطوم</h1>
+  <p class="intro-text">هناك شيء جميل ينتظركِ...</p>
+  <button id="enterBtn">اكتشفي هديتكِ ♥</button>
+</section>
 
-  <section id="intro">
-    <div class="small-title">A LITTLE GIFT FOR YOU</div>
-    <div class="intro-heart">♥</div>
-    <h1 class="intro-name">فطوم</h1>
-    <p class="intro-message">هذه الباقة لكِ، بكل الحب</p>
-    <button id="enterBtn">افتحي هديتكِ ♥</button>
-  </section>
+<div id="dedication">
+  <div class="phrase">أنتِ أجمل وردة في عالمي يا فطوم ♥</div>
+  <div class="subtitle">صنعت هذه اللحظة بكل الحب لكِ</div>
+</div>
 
-  <div id="dedication" class="title">
-    <div class="phrase">كل سنة وأنتِ أجمل أقداري يا فطوم ♥</div>
-    <div class="subtitle">بعض الأشخاص هم أجمل هدايا الحياة</div>
-  </div>
+<div id="hud">
+  <button id="replayBtn">إعادة البناء ↻</button>
+  <button id="autoBtn">الدوران: تشغيل</button>
+  <button id="audioBtn">تشغيل الأغنية ♫</button>
+</div>
 
-  <div id="hud" class="hud">
-    <button id="replayBtn">إعادة البناء ↻</button>
-    <button id="autoBtn">الدوران: تشغيل</button>
-    <button id="audioBtn">تشغيل اللحن ♫</button>
-  </div>
-
-  <script type="module" src="./app.js"></script>
-
+<script type="module" src="./app.js"></script>
 </body>
 </html>
