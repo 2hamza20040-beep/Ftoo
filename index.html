@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>فطوم ♥ — باقة توليب</title>
 
-  <!-- خط عربي قديم ومرتب -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
@@ -45,7 +44,7 @@
       gap: 18px;
       background: radial-gradient(circle at center, rgba(31, 18, 42, 0.96), rgba(9, 11, 18, 0.99));
       backdrop-filter: blur(10px);
-      transition: opacity 0.65s ease, visibility 0.65s ease;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
       text-align: center;
       padding: 24px;
     }
@@ -55,13 +54,12 @@
       pointer-events: none;
     }
     .intro-kicker {
-      font-size: 15px;
-      letter-spacing: 0.5px;
+      font-size: 16px;
       color: #f9a8d4;
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .intro-title {
-      font-size: clamp(40px, 9vw, 68px);
+      font-size: clamp(42px, 9vw, 68px);
       font-weight: 700;
       color: #fbcfe8;
       text-shadow: 0 10px 34px rgba(244, 114, 182, 0.35);
@@ -71,7 +69,7 @@
       padding: 13px 34px;
       border-radius: 999px;
       border: 1px solid rgba(251, 207, 232, 0.55);
-      background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(190, 24, 93, 0.32));
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.3), rgba(190, 24, 93, 0.34));
       color: #fff1f7;
       font-family: "Amiri", "Noto Naskh Arabic", Georgia, serif;
       font-size: 22px;
@@ -145,6 +143,7 @@
       backdrop-filter: blur(10px);
     }
   </style>
+
   <script type="importmap">
     {
       "imports": {
@@ -158,23 +157,20 @@
   <pre id="code-bg"></pre>
   <div id="app"></div>
 
-  <!-- دخولية مرتبة -->
   <div id="intro">
     <div class="intro-kicker">رسالة خاصة</div>
     <div class="intro-title">فطوم</div>
-    <button id="enterBtn">ادخل إلى الباقة ♥</button>
+    <button id="enterBtn" type="button">ادخل إلى الباقة ♥</button>
   </div>
 
-  <!-- العبارة تحت الورد -->
   <div id="dedication" class="title">
     <div class="phrase">كل سنة وأنا أحبك فطوم <span class="heart-mark">♥</span></div>
   </div>
 
-  <!-- أزرار تحكم تظهر بعد الدخول -->
   <div id="hud" class="hud">
-    <button id="replayBtn" class="hud-btn">إعادة البناء</button>
-    <button id="autoBtn" class="hud-btn">دوران الباقة: تشغيل</button>
-    <button id="audioBtn" class="hud-btn">إيقاف الأغنية</button>
+    <button id="replayBtn" class="hud-btn" type="button">إعادة البناء</button>
+    <button id="autoBtn" class="hud-btn" type="button">دوران الباقة: تشغيل</button>
+    <button id="audioBtn" class="hud-btn" type="button">تشغيل الأغنية</button>
   </div>
 
   <script type="module" src="./app.js"></script>
