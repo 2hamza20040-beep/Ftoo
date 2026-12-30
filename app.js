@@ -23,7 +23,7 @@ async function startAudio() {
   }
 }
 
-audioBtn.onclick = async () => {
+audioBtn.addEventListener("click", async () => {
   if (!isPlayingAudio) {
     await startAudio();
   } else {
@@ -31,7 +31,7 @@ audioBtn.onclick = async () => {
     isPlayingAudio = false;
     audioBtn.textContent = "تشغيل الأغنية";
   }
-};
+});
 
 // ==========================================
 // 2) خلفية كود هادئة
@@ -226,7 +226,7 @@ heartPivot.add(heartMesh);
 bouquetGroup.add(heartPivot);
 
 // ==========================================
-// 4) البناء التلقائي بعد الدخول والدوران
+// 4) الدخول، البناء التلقائي، والدوران
 // ==========================================
 let hasEntered = false;
 let autoSpin = true;
@@ -234,6 +234,7 @@ let buildStartTime = 0;
 let textShown = false;
 
 const introEl = document.getElementById("intro");
+const enterBtn = document.getElementById("enterBtn");
 const dedicationEl = document.getElementById("dedication");
 const hudEl = document.getElementById("hud");
 
@@ -243,22 +244,28 @@ function startBuild() {
   dedicationEl.classList.remove("show");
 }
 
-document.getElementById("enterBtn").onclick = async () => {
+function enterSite() {
+  if (hasEntered) return;
   hasEntered = true;
   introEl.classList.add("hide");
   hudEl.classList.add("show");
+  setTimeout(() => {
+    introEl.style.display = "none";
+  }, 600);
   startBuild();
-  await startAudio();
-};
+  startAudio();
+}
 
-document.getElementById("replayBtn").onclick = () => {
+enterBtn.addEventListener("click", enterSite);
+
+document.getElementById("replayBtn").addEventListener("click", () => {
   startBuild();
-};
+});
 
-document.getElementById("autoBtn").onclick = (e) => {
+document.getElementById("autoBtn").addEventListener("click", (e) => {
   autoSpin = !autoSpin;
   e.target.textContent = `دوران الباقة: ${autoSpin ? "تشغيل" : "إيقاف"}`;
-};
+});
 
 const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
 
@@ -266,30 +273,25 @@ function animate(now) {
   if (hasEntered) {
     const t = (now - buildStartTime) / 1000;
 
-    // 1) ورق التغليف والشريط
     const wrapP = easeOutCubic(Math.min(1, t / 0.9));
     wrapMesh.scale.setScalar(0.001 + wrapP * 0.999);
     ribbonMesh.scale.setScalar(0.001 + wrapP * 0.999);
 
-    // 2) السيقان
     stems.forEach((stem, idx) => {
       const lp = easeOutCubic(Math.max(0, Math.min(1, (t - 0.35 - idx * 0.08) / 0.8)));
       stem.scale.setScalar(0.001 + lp * 0.999);
     });
 
-    // 3) رؤوس التوليب
     tulipMeshes.forEach((head, idx) => {
       const lp = easeOutCubic(Math.max(0, Math.min(1, (t - 1.15 - idx * 0.14) / 0.95)));
       head.scale.setScalar(0.001 + lp * 0.999);
     });
 
-    // 4) القلب 3D
     const heartP = easeOutCubic(Math.max(0, Math.min(1, (t - 2.35) / 0.85)));
     heartPivot.rotation.y = t * 1.35;
     const beat = 1 + 0.09 * Math.sin(t * 4.0);
     heartPivot.scale.setScalar((0.001 + heartP * 0.999) * beat);
 
-    // إظهار العبارة تحت الورد بعد بدء اكتمال الباقة
     if (!textShown && t >= 2.6) {
       textShown = true;
       dedicationEl.classList.add("show");
