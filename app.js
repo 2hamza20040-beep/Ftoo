@@ -1,171 +1,246 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { CodeMelodyPlayer } from "./music.js";
 
-const melodyPlayer = new CodeMelodyPlayer();
-let beatPulse = 0;
-melodyPlayer.onBeat = (intensity) => {
-  beatPulse = Math.max(beatPulse, intensity);
+// ==========================================
+// 1) إعداد الأغنية (ارفع ملفك مثلاً song.mp3 بجانب index.html)
+// ==========================================
+const SONG_URL = "./song.mp3";
+const audio = new Audio(SONG_URL);
+audio.loop = true;
+audio.preload = "auto";
+
+let isPlayingAudio = false;
+const audioBtn = document.getElementById("audioBtn");
+
+audioBtn.onclick = async () => {
+  if (!isPlayingAudio) {
+    try {
+      await audio.play();
+      isPlayingAudio = true;
+      audioBtn.textContent = "إيقاف الأغنية";
+    } catch {
+      audioBtn.textContent = "تأكد من وجود song.mp3";
+    }
+  } else {
+    audio.pause();
+    isPlayingAudio = false;
+    audioBtn.textContent = "تشغيل الأغنية";
+  }
 };
 
+// ==========================================
+// 2) خلفية كود هادئة
+// ==========================================
 document.getElementById("code-bg").textContent = Array.from({ length: 45 }, (_, i) =>
   [
-    "from bouquet3d import DiamondBouquet, Heart",
-    "melody.sync_ms(loop_duration=21583)",
-    "bouquet.assemble_bottom_up(speed=0.14)",
+    "from bouquet3d import SilkTulips, Heart3D",
+    "bouquet = SilkTulips(count=7, finish='satin')",
+    "bouquet.smooth_spin(speed=0.4)",
     "bouquet.dedicate(name='فطوم', emblem='♥')",
   ][i % 4]
 ).join("\n");
 
+// ==========================================
+// 3) مشهد Three.js
+// ==========================================
 const container = document.getElementById("app");
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 1.2, 8.2);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 1.0, 8.5);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
+renderer.toneMappingExposure = 1.22;
 container.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.enablePan = false;
-controls.minDistance = 4.5;
+controls.minDistance = 4.8;
 controls.maxDistance = 13;
 
-scene.add(new THREE.AmbientLight(0xffd6e7, 0.7));
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+// إضاءة ناعمة لإبراز انحناءات البتلات
+scene.add(new THREE.AmbientLight(0xffe8f2, 0.85));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
 keyLight.position.set(4, 7, 6);
 scene.add(keyLight);
-const rimLight = new THREE.PointLight(0xff5ca8, 4.5, 18);
+const rimLight = new THREE.PointLight(0xff7eb6, 3.6, 18);
 rimLight.position.set(-4, 2, -3);
 scene.add(rimLight);
 
 const bouquetGroup = new THREE.Group();
 scene.add(bouquetGroup);
 
+// ورق تغليف أنيق بلمعة خفيفة
 const wrapMesh = new THREE.Mesh(
-  new THREE.ConeGeometry(1.85, 2.8, 32, 1, true),
+  new THREE.ConeGeometry(1.85, 2.8, 40, 1, true),
   new THREE.MeshStandardMaterial({
-    color: 0xf3d5e3, roughness: 0.65, metalness: 0.08,
-    side: THREE.DoubleSide, transparent: true, opacity: 0.45,
+    color: 0xf7e1ec,
+    roughness: 0.72,
+    metalness: 0.05,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.48,
   })
 );
 wrapMesh.rotation.x = Math.PI;
-wrapMesh.position.y = -0.55;
+wrapMesh.position.y = -0.62;
 bouquetGroup.add(wrapMesh);
 
-const stemMat = new THREE.MeshStandardMaterial({ color: 0x2a9d6e, roughness: 0.5 });
-const flowerCenters = [
-  [-1.15, 1.15, 0.25, 0xff69b4],
-  [ 1.15, 1.15, 0.25, 0xff69b4],
-  [-0.68, 1.65, 0.45, 0xff85c0],
-  [ 0.68, 1.65, 0.45, 0xff85c0],
-  [ 0.0,  2.05, 0.15, 0xff4d94],
-  [-0.42, 1.05, 0.75, 0xffb3d9],
-  [ 0.42, 1.05, 0.75, 0xffb3d9],
-];
-for (const [fx, fy, fz] of flowerCenters) {
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, -1.65, 0),
-    new THREE.Vector3(fx * 0.4, -0.2, fz * 0.4),
-    new THREE.Vector3(fx, fy - 0.25, fz),
-  ]);
-  bouquetGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.055, 8, false), stemMat));
-}
-
-const gemGeo = new THREE.OctahedronGeometry(0.11, 0);
-const gemMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.65 });
-
-const gemData = [];
-for (const [fx, fy, fz, hex] of flowerCenters) {
-  const baseColor = new THREE.Color(hex);
-  for (let i = 0; i < 160; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
-    const r = 0.48 + Math.random() * 0.22;
-    const target = new THREE.Vector3(
-      fx + r * Math.sin(phi) * Math.cos(theta),
-      fy + r * Math.cos(phi) * 0.85,
-      fz + r * Math.sin(phi) * Math.sin(theta)
-    );
-    const start = target.clone().add(new THREE.Vector3(
-      (Math.random() - 0.5) * 6, -3.5 - Math.random() * 3, (Math.random() - 0.5) * 6
-    ));
-    const col = baseColor.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.12);
-    gemData.push({ target, start, color: col, order: target.y + Math.random() * 0.5 });
-  }
-}
-gemData.sort((a, b) => a.order - b.order);
-
-const instancedGems = new THREE.InstancedMesh(gemGeo, gemMat, gemData.length);
-gemData.forEach((g, idx) => instancedGems.setColorAt(idx, g.color));
-instancedGems.instanceColor.needsUpdate = true;
-bouquetGroup.add(instancedGems);
-
-const heartShape = new THREE.Shape();
-heartShape.moveTo(0, 0.25);
-heartShape.bezierCurveTo(0, 0.55, -0.45, 0.55, -0.45, 0.2);
-heartShape.bezierCurveTo(-0.45, -0.1, 0, -0.35, 0, -0.6);
-heartShape.bezierCurveTo(0, -0.35, 0.45, -0.1, 0.45, 0.2);
-heartShape.bezierCurveTo(0.45, 0.55, 0, 0.55, 0, 0.25);
-const heartMesh = new THREE.Mesh(
-  new THREE.ExtrudeGeometry(heartShape, { depth: 0.18, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 }),
-  new THREE.MeshStandardMaterial({ color: 0xff3b8d, roughness: 0.2, metalness: 0.5 })
+// شريط ساتان يلف الباقة
+const ribbonMesh = new THREE.Mesh(
+  new THREE.TorusGeometry(0.68, 0.055, 16, 48),
+  new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.35, metalness: 0.25 })
 );
-heartMesh.position.set(0, -0.85, 1.35);
-bouquetGroup.add(heartMesh);
+ribbonMesh.rotation.x = Math.PI / 2;
+ribbonMesh.position.y = -0.95;
+bouquetGroup.add(ribbonMesh);
 
-const sparkCount = 120;
-const sparkPos = new Float32Array(sparkCount * 3);
-for (let i = 0; i < sparkCount; i++) {
-  sparkPos[i * 3]     = (Math.random() - 0.5) * 9;
-  sparkPos[i * 3 + 1] = (Math.random() - 0.5) * 7;
-  sparkPos[i * 3 + 2] = (Math.random() - 0.5) * 7;
+// مواقع التوليب
+const tulips = [
+  { pos: [-1.15, 1.05, 0.22], color: 0xf472b6, tilt: 0.26 },
+  { pos: [ 1.15, 1.05, 0.22], color: 0xf472b6, tilt: -0.26 },
+  { pos: [-0.66, 1.62, 0.38], color: 0xf9a8d4, tilt: 0.14 },
+  { pos: [ 0.66, 1.62, 0.38], color: 0xf9a8d4, tilt: -0.14 },
+  { pos: [ 0.0,  2.02, 0.10], color: 0xfb7185, tilt: 0.0 },
+  { pos: [-0.42, 1.02, 0.74], color: 0xfbcfe8, tilt: 0.10 },
+  { pos: [ 0.42, 1.02, 0.74], color: 0xfbcfe8, tilt: -0.10 },
+];
+
+// السيقان
+const stemMat = new THREE.MeshStandardMaterial({ color: 0x2f9e6e, roughness: 0.52 });
+for (const t of tulips) {
+  const [fx, fy, fz] = t.pos;
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -1.75, 0),
+    new THREE.Vector3(fx * 0.42, -0.35, fz * 0.42),
+    new THREE.Vector3(fx, fy - 0.32, fz),
+  ]);
+  bouquetGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.055, 10, false), stemMat));
 }
-const sparkGeo = new THREE.BufferGeometry();
-sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
-const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xf9a8d4, size: 0.08, transparent: true, opacity: 0.75 }));
-scene.add(sparks);
 
+// بتلات توليب ناعمة ومنحنية (بدون دايموند)
+function createSoftPetalGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  shape.bezierCurveTo(0.42, 0.14, 0.46, 0.76, 0, 1.08);
+  shape.bezierCurveTo(-0.46, 0.76, -0.42, 0.14, 0, 0);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.06,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
+    bevelSegments: 4,
+  });
+  geo.center();
+
+  // تقويس خفيف للبتلة لتعطي شكل كوب التوليب
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const curveZ = -0.14 * (1 - Math.abs(y) * 0.8) - 0.12 * (x * x);
+    pos.setZ(i, pos.getZ(i) + curveZ);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const petalGeo = createSoftPetalGeometry();
+const tulipMeshes = [];
+
+for (const t of tulips) {
+  const head = new THREE.Group();
+  head.position.set(...t.pos);
+  head.rotation.z = t.tilt;
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: t.color,
+    roughness: 0.34,
+    metalness: 0.08,
+  });
+
+  // طبقة خارجية (5 بتلات) + طبقة داخلية (3 بتلات)
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * Math.PI * 2;
+    const petal = new THREE.Mesh(petalGeo, mat);
+    petal.position.set(Math.cos(angle) * 0.25, 0.28, Math.sin(angle) * 0.25);
+    petal.rotation.y = -angle + Math.PI / 2;
+    petal.rotation.x = -0.32;
+    petal.scale.setScalar(0.82);
+    head.add(petal);
+  }
+  for (let i = 0; i < 3; i++) {
+    const angle = (i / 3) * Math.PI * 2 + 0.4;
+    const petal = new THREE.Mesh(petalGeo, mat);
+    petal.position.set(Math.cos(angle) * 0.13, 0.34, Math.sin(angle) * 0.13);
+    petal.rotation.y = -angle + Math.PI / 2;
+    petal.rotation.x = -0.14;
+    petal.scale.setScalar(0.68);
+    head.add(petal);
+  }
+
+  bouquetGroup.add(head);
+  tulipMeshes.push(head);
+}
+
+// قلب 3D ناعم ومتناسق يدور حول نفسه
+function createCleanHeartGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.35);
+  s.bezierCurveTo(-0.56, 0.06, -0.52, 0.56, 0, 0.24);
+  s.bezierCurveTo(0.52, 0.56, 0.56, 0.06, 0, -0.35);
+
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.22,
+    bevelEnabled: true,
+    bevelThickness: 0.08,
+    bevelSize: 0.05,
+    bevelSegments: 5,
+  });
+  geo.center();
+  return geo;
+}
+
+const heartPivot = new THREE.Group();
+heartPivot.position.set(0, -0.95, 1.55);
+const heartMesh = new THREE.Mesh(
+  createCleanHeartGeometry(),
+  new THREE.MeshStandardMaterial({ color: 0xff4d94, roughness: 0.25, metalness: 0.22 })
+);
+heartPivot.add(heartMesh);
+bouquetGroup.add(heartPivot);
+
+// ==========================================
+// 4) الحركة والدوران
+// ==========================================
 let autoSpin = true;
 let startTime = performance.now();
-const dummy = new THREE.Object3D();
 
 function animate(now) {
   const t = (now - startTime) / 1000;
-  const buildProgress = Math.min(1, t / 5.5);
-  beatPulse = Math.max(0, beatPulse - 0.04);
+  const p = Math.min(1, t / 3.8);
 
-  if (autoSpin) bouquetGroup.rotation.y = Math.sin(t * 0.65) * 0.85;
-  bouquetGroup.position.y = Math.sin(t * 1.4) * 0.08 + beatPulse * 0.05;
-  rimLight.intensity = 4.5 + beatPulse * 3.0;
-
-  const beat = 1 + 0.12 * Math.sin(t * 4.5) + beatPulse * 0.22;
-  heartMesh.scale.set(beat, beat, beat);
-  heartMesh.rotation.y = Math.sin(t * 1.2) * 0.35;
-
-  const activeCount = Math.floor(gemData.length * Math.min(1, buildProgress * 1.15));
-  for (let i = 0; i < gemData.length; i++) {
-    const g = gemData[i];
-    if (i > activeCount) {
-      dummy.scale.set(0, 0, 0);
-    } else {
-      const localP = Math.min(1, (activeCount - i) / 45);
-      const ease = 1 - Math.pow(1 - localP, 3);
-      dummy.position.lerpVectors(g.start, g.target, ease);
-      dummy.rotation.set(t * 0.8 + i, t * 0.5, 0);
-      dummy.scale.setScalar(0.6 + 0.4 * ease);
-    }
-    dummy.updateMatrix();
-    instancedGems.setMatrixAt(i, dummy.matrix);
+  if (autoSpin) {
+    bouquetGroup.rotation.y += 0.008;
   }
-  instancedGems.instanceMatrix.needsUpdate = true;
+  bouquetGroup.position.y = Math.sin(t * 1.3) * 0.07;
 
-  sparks.rotation.y = t * 0.08;
+  tulipMeshes.forEach((head, idx) => {
+    const delay = idx * 0.07;
+    const localP = Math.max(0, Math.min(1, (p - delay) / 0.55));
+    const ease = 1 - Math.pow(1 - localP, 3);
+    head.scale.setScalar(0.001 + ease * 0.999);
+  });
+
+  heartPivot.rotation.y = t * 1.3;
+  const beat = 1 + 0.09 * Math.sin(t * 4.0);
+  heartPivot.scale.setScalar(beat);
+
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
@@ -174,11 +249,7 @@ function animate(now) {
 document.getElementById("replayBtn").onclick = () => { startTime = performance.now(); };
 document.getElementById("autoBtn").onclick = (e) => {
   autoSpin = !autoSpin;
-  e.target.textContent = `دوران تلقائي: ${autoSpin ? "تشغيل" : "إيقاف"}`;
-};
-document.getElementById("audioBtn").onclick = (e) => {
-  const playing = melodyPlayer.toggle();
-  e.target.textContent = playing ? "إيقاف اللحن" : "تشغيل اللحن";
+  e.target.textContent = `دوران الباقة: ${autoSpin ? "تشغيل" : "إيقاف"}`;
 };
 
 window.addEventListener("resize", () => {
