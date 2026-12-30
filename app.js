@@ -1,682 +1,713 @@
 
-import * as THREE from "three";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
 
-// ======================================
-// SETTINGS
-// ======================================
+/* =========================
+   إعدادات الموقع والرمز
+========================= */
 
 const PASSWORD = "0306";
-const SONG_URL = "./v14044g50000d9gkigfog65gidgurl1g.mp3";
 
 const lockScreen = document.getElementById("lockScreen");
-const message = document.getElementById("message");
-const loading = document.getElementById("loading");
+const giftUI = document.getElementById("giftUI");
+const lockMessage = document.getElementById("lockMessage");
 const dots = [...document.querySelectorAll(".dot")];
-
-const audio = new Audio(SONG_URL);
-audio.loop = true;
-audio.volume = 0.7;
+const song = document.getElementById("song");
+const statusText = document.getElementById("status");
+const musicBtn = document.getElementById("musicBtn");
+const rotateBtn = document.getElementById("rotateBtn");
+const replayBtn = document.getElementById("replayBtn");
 
 let enteredCode = "";
 let unlocked = false;
-let spinning = true;
-let building = false;
-let buildStart = 0;
-let finished = false;
+let rotating = true;
+let bouquetBuilt = false;
 
-// ======================================
-// THREE SCENE
-// ======================================
+function updateDots() {
+  dots.forEach((dot, index) => {
+    dot.classList.toggle("active", index < enteredCode.length);
+  });
+}
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x11142f);
-scene.fog = new THREE.FogExp2(0x171735, 0.014);
+function resetCode(message = "") {
+  enteredCode = "";
+  updateDots();
+  lockMessage.textContent = message;
+}
 
-const camera = new THREE.PerspectiveCamera(
-  45,
-  innerWidth / innerHeight,
-  0.1,
-  150
-);
+function enterDigit(digit) {
+  if (unlocked || enteredCode.length >= 4) return;
 
-camera.position.set(0, 3.5, 12);
+  enteredCode += digit;
+  updateDots();
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
+  if (enteredCode.length === 4) {
+    if (enteredCode === PASSWORD) {
+      unlocked = true;
+      lockMessage.textContent = "صح عليج ❤️";
+
+      // نحاول تشغيل الموسيقى مباشرة من ضغطة المستخدم
+      const playPromise = song.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          musicBtn.textContent = "▶ تشغيل الأغنية";
+        });
+      }
+
+      setTimeout(showGift, 350);
+    } else {
+      lockMessage.textContent = "مو هذا الرمز، جربي مرة ثانية 🤭";
+      setTimeout(() => resetCode(), 850);
+    }
+  }
+}
+
+// استقبال ضغطات الأرقام من لوحة المفاتيح
+document.getElementById("keypad").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button || unlocked) return;
+
+  if (button.dataset.digit !== undefined) {
+    enterDigit(button.dataset.digit);
+  } else if (button.dataset.action === "delete") {
+    enteredCode = enteredCode.slice(0, -1);
+    updateDots();
+    lockMessage.textContent = "";
+  } else if (button.dataset.action === "clear") {
+    resetCode();
+  }
 });
 
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+/* =========================
+   إعداد مشهد Three.js
+========================= */
 
-document.getElementById("app").appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#100b27");
+scene.fog = new THREE.FogExp2("#17102f", 0.012);
 
-// ======================================
-// LIGHTS
-// ======================================
-
-scene.add(new THREE.HemisphereLight(0xaaa9e8, 0x1b1939, 2));
-
-const moonLight = new THREE.DirectionalLight(0xffd8ee, 2.5);
-moonLight.position.set(-6, 10, 5);
-scene.add(moonLight);
-
-const pinkLight = new THREE.PointLight(0xff73c8, 5, 18);
-pinkLight.position.set(0, 4, 3);
-scene.add(pinkLight);
-
-const blueLight = new THREE.PointLight(0x557eff, 3, 25);
-blueLight.position.set(5, 3, -8);
-scene.add(blueLight);
-
-// ======================================
-// MOON AND STARS
-// ======================================
-
-const moon = new THREE.Mesh(
-  new THREE.SphereGeometry(0.85, 32, 32),
-  new THREE.MeshBasicMaterial({ color: 0xffe6f4 })
+const camera = new THREE.PerspectiveCamera(
+  48,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  500
 );
 
-moon.position.set(-5, 5.5, -13);
-scene.add(moon);
+camera.position.set(0, 7, 19);
 
-const moonHalo = new THREE.Mesh(
-  new THREE.SphereGeometry(1.1, 32, 32),
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  alpha: false
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+document.getElementById("scene").appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.045;
+controls.enablePan = false;
+controls.minDistance = 11;
+controls.maxDistance = 29;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.target.set(0, 3.1, 0);
+
+/* =========================
+   الإضاءة
+========================= */
+
+scene.add(new THREE.AmbientLight("#a99bcf", 1.25));
+
+const moonLight = new THREE.PointLight("#ffc6e9", 100, 90);
+moonLight.position.set(-5, 10, -7);
+scene.add(moonLight);
+
+const pinkLight = new THREE.PointLight("#ff78c6", 65, 45);
+pinkLight.position.set(4, 5, 5);
+scene.add(pinkLight);
+
+const frontLight = new THREE.DirectionalLight("#ffe3f3", 1.5);
+frontLight.position.set(3, 8, 8);
+scene.add(frontLight);
+
+/* =========================
+   أدوات مساعدة
+========================= */
+
+const materials = {};
+
+function material(color, roughness = 0.65, metalness = 0) {
+  const key = `${color}-${roughness}-${metalness}`;
+  if (!materials[key]) {
+    materials[key] = new THREE.MeshStandardMaterial({
+      color,
+      roughness,
+      metalness
+    });
+  }
+  return materials[key];
+}
+
+function cube(parent, x, y, z, sx, sy, sz, color, options = {}) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(sx, sy, sz),
+    material(color, options.roughness ?? 0.65, options.metalness ?? 0)
+  );
+
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+function sphere(parent, x, y, z, radius, color, segments = 20) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, segments, segments),
+    material(color, 0.45)
+  );
+
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+
+/* =========================
+   النجوم
+========================= */
+
+const stars = new THREE.Group();
+scene.add(stars);
+
+for (let i = 0; i < 280; i++) {
+  const star = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      Math.random() * 0.035 + 0.012,
+      6,
+      6
+    ),
+    new THREE.MeshBasicMaterial({
+      color: Math.random() > 0.5 ? "#fff0fa" : "#d9c6ff"
+    })
+  );
+
+  star.position.set(
+    (Math.random() - 0.5) * 75,
+    Math.random() * 28 + 3,
+    -25 - Math.random() * 35
+  );
+
+  stars.add(star);
+}
+
+/* =========================
+   القمر
+========================= */
+
+const moon = sphere(scene, -6, 10, -17, 3.1, "#ffe3f2", 48);
+
+const moonGlow = new THREE.Mesh(
+  new THREE.SphereGeometry(3.7, 32, 32),
   new THREE.MeshBasicMaterial({
-    color: 0xf5b8e3,
+    color: "#ffb9e2",
     transparent: true,
     opacity: 0.12
   })
 );
 
-moonHalo.position.copy(moon.position);
-scene.add(moonHalo);
+moonGlow.position.copy(moon.position);
+scene.add(moonGlow);
 
-const starPositions = [];
+/* =========================
+   البحر المتحرك
+========================= */
 
-for (let i = 0; i < 550; i++) {
-  starPositions.push(
-    (Math.random() - 0.5) * 65,
-    Math.random() * 18 + 1,
-    -Math.random() * 35 - 5
-  );
-}
+const waterGeometry = new THREE.PlaneGeometry(100, 100, 70, 70);
+waterGeometry.rotateX(-Math.PI / 2);
 
-const starGeometry = new THREE.BufferGeometry();
-starGeometry.setAttribute(
-  "position",
-  new THREE.Float32BufferAttribute(starPositions, 3)
-);
-
-const stars = new THREE.Points(
-  starGeometry,
-  new THREE.PointsMaterial({
-    color: 0xffe9fa,
-    size: 0.06,
-    transparent: true,
-    opacity: 0.9
-  })
-);
-
-scene.add(stars);
-
-// ======================================
-// DISTANT ISLANDS AND CASTLE
-// ======================================
-
-const scenery = new THREE.Group();
-scene.add(scenery);
-
-const islandMaterial = new THREE.MeshStandardMaterial({
-  color: 0x25234a,
-  roughness: 0.9
+const waterMaterial = new THREE.MeshStandardMaterial({
+  color: "#3a2862",
+  roughness: 0.23,
+  metalness: 0.28,
+  transparent: true,
+  opacity: 0.94
 });
 
-function box(parent, x, y, z, sx, sy, sz, color, glow = false) {
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.7,
-    emissive: glow ? color : 0x000000,
-    emissiveIntensity: glow ? 0.35 : 0
-  });
+const water = new THREE.Mesh(waterGeometry, waterMaterial);
+water.position.set(0, -0.2, -8);
+scene.add(water);
 
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(sx, sy, sz),
-    material
-  );
+const waterPositions = waterGeometry.attributes.position;
+const originalWater = Float32Array.from(waterPositions.array);
 
-  mesh.position.set(x, y, z);
-  parent.add(mesh);
-  return mesh;
-}
+/* =========================
+   الجزيرة والقلعة
+========================= */
 
-box(scenery, -7, 0.3, -11, 5, 1.4, 3, 0x28234d);
-box(scenery, 7, 0.2, -13, 5, 1.3, 3, 0x29264f);
+const island = new THREE.Group();
+scene.add(island);
 
-// Castle body
+const islandBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(5.2, 6.5, 1.5, 8),
+  material("#30234c")
+);
+
+islandBase.position.set(0, 0.3, -8);
+island.add(islandBase);
+
+const islandTop = new THREE.Mesh(
+  new THREE.CylinderGeometry(5.1, 5.2, 0.5, 8),
+  material("#51416a")
+);
+
+islandTop.position.set(0, 1.1, -8);
+island.add(islandTop);
+
 const castle = new THREE.Group();
-scenery.add(castle);
+castle.position.set(0, 1.35, -8);
+island.add(castle);
 
-box(castle, -6, 2.2, -11, 3.3, 3.2, 2.4, 0x49416c);
-box(castle, -6, 4, -11, 3.7, 0.4, 2.7, 0x72618d);
+cube(castle, 0, 1.2, 0, 4.8, 2.4, 3.2, "#b89bb9");
+cube(castle, 0, 2.7, 0, 2.5, 1.1, 2.4, "#d7aecb");
 
-for (let i = 0; i < 4; i++) {
-  const x = -7.3 + i * 0.85;
-
-  box(castle, x, 4.5, -11, 0.55, 1.2, 0.55, 0x6e5b90);
-
-  const roof = new THREE.Mesh(
-    new THREE.ConeGeometry(0.48, 1, 4),
-    new THREE.MeshStandardMaterial({ color: 0xd38ac0 })
-  );
-
-  roof.position.set(x, 5.6, -11);
-  castle.add(roof);
+for (const x of [-2.1, 2.1]) {
+  for (const z of [-1.1, 1.1]) {
+    cube(castle, x, 2.4, z, 0.85, 3.4, 0.85, "#d6b3cc");
+    cube(castle, x, 4.2, z, 1.05, 0.35, 1.05, "#674c79");
+    cube(castle, x, 4.6, z, 0.18, 0.7, 0.18, "#f6c8e6");
+  }
 }
 
-// Castle glowing windows
+cube(castle, 0, 3.6, 0, 0.5, 1.2, 0.5, "#f5d0e8");
+
 for (let i = 0; i < 5; i++) {
-  box(
+  const windowMesh = cube(
     castle,
-    -7.1 + i * 0.55,
-    2.4,
-    -9.77,
-    0.16,
-    0.35,
-    0.05,
-    0xffd5a8,
-    true
+    -1.7 + i * 0.85,
+    1.5,
+    1.63,
+    0.24,
+    0.65,
+    0.04,
+    "#ffd4a8"
   );
 }
 
-// Waterfall-like light strips
-for (let i = 0; i < 3; i++) {
+/* =========================
+   الشلالات
+========================= */
+
+const waterfalls = [];
+
+for (const x of [-3.4, 3.4]) {
   const fall = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.45, 2.5),
+    new THREE.PlaneGeometry(1.15, 5, 1, 18),
     new THREE.MeshBasicMaterial({
-      color: 0x89baff,
+      color: "#a9ddff",
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.62,
       side: THREE.DoubleSide
     })
   );
 
-  fall.position.set(-8 + i * 1.3, 0.7, -9.2);
-  scenery.add(fall);
+  fall.position.set(x, -1.4, -8);
+  scene.add(fall);
+  waterfalls.push(fall);
 }
 
-// ======================================
-// PIXEL CHERRY TREES
-// ======================================
+/* =========================
+   أشجار الكرز
+========================= */
 
-const treeMaterial = new THREE.MeshStandardMaterial({
-  color: 0x28664c
-});
+const trees = new THREE.Group();
+scene.add(trees);
 
 function makeTree(x, z, scale = 1) {
   const tree = new THREE.Group();
-  tree.position.set(x, -0.8, z);
+  tree.position.set(x, 0, z);
   tree.scale.setScalar(scale);
-  scene.add(tree);
 
-  box(tree, 0, 1.3, 0, 0.35, 2.7, 0.35, 0x604052);
+  cube(tree, 0, 1.25, 0, 0.35, 2.5, 0.35, "#533047");
 
-  const petals = [
-    [-0.8, 2.5, 0],
-    [0, 3.1, 0],
-    [0.8, 2.5, 0],
-    [-0.4, 2.9, 0.5],
-    [0.4, 2.9, -0.5],
-    [0, 2.2, 0.6],
-    [-0.9, 2.1, -0.3],
-    [0.9, 2.1, 0.3]
+  const branches = [
+    [-0.55, 2.1, 0],
+    [0.55, 2.3, 0],
+    [0, 2.65, 0.25]
   ];
 
-  petals.forEach((p, i) => {
-    box(
-      tree,
-      p[0],
-      p[1],
-      p[2],
-      0.85,
-      0.75,
-      0.85,
-      i % 2 ? 0xf28cbd : 0xc96ab0,
-      true
-    );
+  branches.forEach(([bx, by, bz]) => {
+    cube(tree, bx / 2, by, bz, 0.18, 1.25, 0.18, "#70415b");
   });
 
-  return tree;
+  const blossomColors = ["#ff9fcf", "#ffc1e0", "#f58cbe"];
+
+  for (let i = 0; i < 17; i++) {
+    const px = (Math.random() - 0.5) * 2.3;
+    const py = 2.3 + Math.random() * 1.4;
+    const pz = (Math.random() - 0.5) * 1.8;
+
+    const flower = sphere(
+      tree,
+      px,
+      py,
+      pz,
+      0.25 + Math.random() * 0.15,
+      blossomColors[i % blossomColors.length],
+      8
+    );
+
+    flower.material = flower.material.clone();
+    flower.material.emissive = new THREE.Color("#8d315d");
+    flower.material.emissiveIntensity = 0.25;
+  }
+
+  trees.add(tree);
 }
 
-makeTree(-5, 1, 1.1);
-makeTree(5, 0, 0.9);
-makeTree(7, 3, 0.65);
+makeTree(-7, -3, 1.4);
+makeTree(7, -4, 1.5);
+makeTree(-8, -11, 1.0);
+makeTree(8, -12, 1.0);
 
-// ======================================
-// OCEAN
-// ======================================
-
-const waterGeometry = new THREE.PlaneGeometry(
-  100, 100, 100, 100
-);
-
-waterGeometry.rotateX(-Math.PI / 2);
-
-const waterMaterial = new THREE.MeshStandardMaterial({
-  color: 0x183b70,
-  roughness: 0.2,
-  metalness: 0.5,
-  emissive: 0x091d4c,
-  emissiveIntensity: 0.5,
-  side: THREE.DoubleSide
-});
-
-const water = new THREE.Mesh(waterGeometry, waterMaterial);
-water.position.y = -1.8;
-scene.add(water);
-
-const waterPositions = waterGeometry.attributes.position;
-const originalWater = [];
-
-for (let i = 0; i < waterPositions.count; i++) {
-  originalWater.push([
-    waterPositions.getX(i),
-    waterPositions.getY(i),
-    waterPositions.getZ(i)
-  ]);
-}
-
-// Moon reflection
-const reflection = new THREE.Group();
-scene.add(reflection);
-
-for (let i = 0; i < 45; i++) {
-  const width = 0.1 + Math.random() * 0.45;
-
-  const piece = new THREE.Mesh(
-    new THREE.BoxGeometry(width, 0.018, 0.08),
-    new THREE.MeshBasicMaterial({
-      color: i % 2 ? 0xffb8e0 : 0xbacaff,
-      transparent: true,
-      opacity: 0.35
-    })
-  );
-
-  piece.position.set(
-    -3.8 + (Math.random() - 0.5) * 1.8,
-    -1.72,
-    2 - i * 0.3
-  );
-
-  reflection.add(piece);
-}
-
-// ======================================
-// GIFT PLATFORM
-// ======================================
+/* =========================
+   منصة الورد
+========================= */
 
 const platform = new THREE.Group();
 scene.add(platform);
 
-const base = new THREE.Mesh(
-  new THREE.CylinderGeometry(1.8, 2, 0.32, 48),
-  new THREE.MeshStandardMaterial({
-    color: 0x443456,
-    metalness: 0.6,
-    roughness: 0.3
-  })
+const platformBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.8, 4.1, 0.42, 64),
+  material("#4d285f", 0.28, 0.5)
 );
 
-base.position.y = -1.25;
-platform.add(base);
+platformBase.position.y = 0.25;
+platform.add(platformBase);
 
-const ring = new THREE.Mesh(
-  new THREE.TorusGeometry(1.75, 0.04, 12, 64),
-  new THREE.MeshStandardMaterial({
-    color: 0xffc3e3,
-    emissive: 0x8c366e,
-    emissiveIntensity: 0.7
-  })
+const platformRing = new THREE.Mesh(
+  new THREE.TorusGeometry(3.65, 0.055, 12, 100),
+  new THREE.MeshBasicMaterial({ color: "#ff9ed5" })
 );
 
-ring.rotation.x = Math.PI / 2;
-ring.position.y = -1.07;
-platform.add(ring);
+platformRing.rotation.x = Math.PI / 2;
+platformRing.position.y = 0.5;
+platform.add(platformRing);
 
-// ======================================
-// VOXEL BOUQUET
-// ======================================
+const innerRing = new THREE.Mesh(
+  new THREE.TorusGeometry(2.8, 0.025, 10, 100),
+  new THREE.MeshBasicMaterial({ color: "#c9a7ff" })
+);
+
+innerRing.rotation.x = Math.PI / 2;
+innerRing.position.y = 0.49;
+platform.add(innerRing);
+
+/* =========================
+   باقة التوليب المكعبة
+========================= */
 
 const bouquet = new THREE.Group();
-platform.add(bouquet);
+bouquet.position.set(0, 0.55, 0.4);
+scene.add(bouquet);
 
 const buildItems = [];
 
-function pixel(parent, x, y, z, size, color, glow = false) {
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.55,
-    emissive: glow ? color : 0x000000,
-    emissiveIntensity: glow ? 0.3 : 0
-  });
-
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(size, size, size),
-    material
-  );
-
-  mesh.position.set(x, y, z);
+function addBuild(mesh) {
+  mesh.visible = false;
   mesh.scale.setScalar(0.001);
-
-  parent.add(mesh);
+  mesh.userData.targetScale = 1;
   buildItems.push(mesh);
   return mesh;
 }
 
-// Stems and leaves
-function createStem(x, y, z) {
-  const group = new THREE.Group();
-  bouquet.add(group);
+function voxelFlower(parent, x, y, z, color, size = 0.22) {
+  const flower = new THREE.Group();
+  flower.position.set(x, y, z);
+  parent.add(flower);
 
-  const count = Math.ceil((y + 1.1) / 0.15);
+  // الساق
+  const stem = addBuild(
+    cube(flower, 0, -0.75, 0, 0.14, 1.5, 0.14, "#54a66d")
+  );
 
-  for (let i = 0; i < count; i++) {
-    pixel(
-      group,
-      x * i / count,
-      -1.05 + i * 0.15,
-      z * i / count,
-      0.14,
-      i % 2 ? 0x399966 : 0x236e4e
-    );
-  }
+  // أوراق
+  const leaf1 = addBuild(
+    cube(flower, -0.25, -0.65, 0, 0.48, 0.16, 0.18, "#70bd7d")
+  );
+  leaf1.rotation.z = -0.35;
 
-  for (let i = 0; i < 5; i++) {
-    pixel(
-      group,
-      x * 0.45 + (i - 2) * 0.12,
-      -0.7 + i * 0.06,
-      z + 0.2,
-      0.17,
-      i % 2 ? 0x42a875 : 0x237b52
-    );
-  }
-}
+  const leaf2 = addBuild(
+    cube(flower, 0.25, -0.4, 0, 0.48, 0.16, 0.18, "#438e62")
+  );
+  leaf2.rotation.z = 0.35;
 
-// Pixel tulips
-function createTulip(x, y, z, color, size = 1) {
-  const group = new THREE.Group();
-  bouquet.add(group);
-  group.position.set(x, y, z);
-
-  const s = 0.14 * size;
-
-  const petals = [
-    [-2, 0], [2, 0],
-    [-1, 1], [0, 1], [1, 1],
-    [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2],
-    [-1, 3], [0, 3], [1, 3]
+  // بتلات مكعبة
+  const petalPositions = [
+    [-0.24, 0.08, 0],
+    [0, 0.25, 0],
+    [0.24, 0.08, 0],
+    [-0.13, 0.4, 0],
+    [0.13, 0.4, 0],
+    [0, 0.55, 0]
   ];
 
-  petals.forEach(([px, py], i) => {
-    pixel(
-      group,
-      px * s,
-      py * s,
-      0,
-      s * 1.05,
-      i % 4 === 0 ? 0xffd4eb : color,
-      true
+  petalPositions.forEach(([px, py, pz], index) => {
+    const petal = cube(
+      flower,
+      px,
+      py,
+      pz,
+      size,
+      size * 1.15,
+      size,
+      color
     );
+
+    addBuild(petal);
   });
 
-  for (let i = -1; i <= 1; i++) {
-    pixel(group, i * s, 2 * s, s, s, color, true);
-  }
+  // قلب الزهرة
+  addBuild(
+    cube(flower, 0, 0.28, 0.15, 0.17, 0.22, 0.17, "#ffe4a9")
+  );
 
-  pixel(group, 0, 2 * s, s * 1.8, s, 0xffe5a6, true);
+  return flower;
 }
 
-const flowers = [
-  [-1.25,0.85,0.1,0xf472b6],
-  [1.25,0.85,0.1,0xf472b6],
-  [-0.65,1.35,0.15,0xf9a8d4],
-  [0.65,1.35,0.15,0xf9a8d4],
-  [0,1.75,0.2,0xff80bd],
-  [-0.45,0.85,0.7,0xfbcfe8],
-  [0.45,0.85,0.7,0xfbcfe8]
-];
+// زهور الباقة موزعة بشكل متوازن
+voxelFlower(bouquet, -1.55, 2.0, 0, "#ff8fc4", 0.27);
+voxelFlower(bouquet, -0.78, 2.65, 0, "#ffb1d6", 0.29);
+voxelFlower(bouquet, 0, 3.0, 0, "#ff6eae", 0.32);
+voxelFlower(bouquet, 0.85, 2.6, 0, "#f8a2d0", 0.29);
+voxelFlower(bouquet, 1.55, 2.0, 0, "#d99bff", 0.27);
 
-flowers.forEach((f, i) => {
-  createStem(f[0], f[1], f[2]);
-  createTulip(f[0], f[1], f[2], f[3], i === 4 ? 1.2 : 1);
-});
-
-// Wrapper
+// غلاف الباقة
 const wrapper = new THREE.Group();
 bouquet.add(wrapper);
 
-for (let row = 0; row < 9; row++) {
-  const width = 1.45 - row * 0.11;
+const wrapperLeft = addBuild(
+  cube(wrapper, -0.55, 0.05, 0, 0.16, 1.6, 0.18, "#e8b6d4")
+);
+wrapperLeft.rotation.z = -0.18;
 
-  for (let col = -5; col <= 5; col++) {
-    const x = col * 0.16;
+const wrapperRight = addBuild(
+  cube(wrapper, 0.55, 0.05, 0, 0.16, 1.6, 0.18, "#e8b6d4")
+);
+wrapperRight.rotation.z = 0.18;
 
-    if (Math.abs(x) < width) {
-      pixel(
-        wrapper,
-        x,
-        -0.15 - row * 0.13,
-        -0.3,
-        0.16,
-        (row + col) % 2 ? 0xf5c8df : 0xe9a0ca
-      );
-    }
-  }
-}
-
-for (let i = -3; i <= 3; i++) {
-  pixel(wrapper, i * 0.15, -0.55, 0.65, 0.16, 0xff70b9, true);
-}
-
-// ======================================
-// FATOOM NAME INSIDE MAIN FLOWER
-// ======================================
-
-const textCanvas = document.createElement("canvas");
-textCanvas.width = 512;
-textCanvas.height = 256;
-
-const ctx = textCanvas.getContext("2d");
-ctx.clearRect(0, 0, 512, 256);
-ctx.direction = "rtl";
-ctx.textAlign = "center";
-ctx.textBaseline = "middle";
-ctx.font = "bold 115px Amiri, serif";
-ctx.shadowColor = "#ff79c9";
-ctx.shadowBlur = 35;
-ctx.fillStyle = "#fff0f8";
-ctx.fillText("فطوم", 256, 128);
-
-const textTexture = new THREE.CanvasTexture(textCanvas);
-textTexture.colorSpace = THREE.SRGBColorSpace;
-
-const namePlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.9, 0.45),
-  new THREE.MeshBasicMaterial({
-    map: textTexture,
-    transparent: true,
-    side: THREE.DoubleSide,
-    depthWrite: false
-  })
+addBuild(
+  cube(wrapper, 0, -0.3, 0, 1.3, 0.18, 0.22, "#f8d1e6")
 );
 
-namePlane.position.set(0, 1.95, 0.72);
-namePlane.scale.setScalar(0.001);
-platform.add(namePlane);
+// شريط الباقة
+addBuild(
+  cube(wrapper, 0, -0.45, 0.2, 0.7, 0.16, 0.12, "#ff6ead")
+);
 
-// ======================================
-// FLOATING PIXEL PARTICLES
-// ======================================
+addBuild(
+  cube(wrapper, -0.32, -0.65, 0.2, 0.4, 0.12, 0.12, "#ff9ccc")
+);
 
-const particles = [];
+addBuild(
+  cube(wrapper, 0.32, -0.65, 0.2, 0.4, 0.12, 0.12, "#ff9ccc")
+);
 
-for (let i = 0; i < 75; i++) {
-  const particle = new THREE.Mesh(
-    new THREE.BoxGeometry(0.045, 0.045, 0.045),
+/* =========================
+   اسم فطوم المضيء
+========================= */
+
+const nameGroup = new THREE.Group();
+nameGroup.position.set(0, 2.25, 0.85);
+bouquet.add(nameGroup);
+
+async function createNameTexture() {
+  try {
+    await document.fonts.ready;
+  } catch (error) {
+    // نكمل بالخط المتاح إذا تعذر تحميل الخط
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 180;
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 112px Amiri, serif";
+  ctx.shadowColor = "#ff70c5";
+  ctx.shadowBlur = 30;
+  ctx.fillStyle = "#fff0fa";
+  ctx.fillText("فطوم", 256, 90);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  const namePlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.5, 0.88),
     new THREE.MeshBasicMaterial({
-      color: i % 2 ? 0xff9ed0 : 0xc9b5ff
+      map: texture,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false
     })
   );
 
-  particle.position.set(
-    (Math.random() - 0.5) * 11,
-    Math.random() * 5 - 1,
-    (Math.random() - 0.5) * 8
+  namePlane.position.z = 0.2;
+  nameGroup.add(namePlane);
+}
+
+createNameTexture();
+
+/* =========================
+   قلوب وجزيئات مضيئة
+========================= */
+
+const particles = new THREE.Group();
+scene.add(particles);
+
+const particleObjects = [];
+
+for (let i = 0; i < 90; i++) {
+  const p = new THREE.Mesh(
+    new THREE.SphereGeometry(0.035 + Math.random() * 0.04, 8, 8),
+    new THREE.MeshBasicMaterial({
+      color: Math.random() > 0.5 ? "#ffb5dc" : "#d6c2ff"
+    })
   );
 
-  particle.userData.phase = Math.random() * 10;
-  scene.add(particle);
-  particles.push(particle);
+  p.position.set(
+    (Math.random() - 0.5) * 15,
+    Math.random() * 9,
+    (Math.random() - 0.5) * 12
+  );
+
+  p.userData.speed = 0.003 + Math.random() * 0.009;
+  particles.add(p);
+  particleObjects.push(p);
 }
 
-// ======================================
-// BUILD THE GIFT
-// ======================================
+/* =========================
+   حركة الورد
+========================= */
 
-function startBuild() {
-  buildStart = performance.now();
-  building = true;
-  finished = false;
+let buildProgress = 0;
+let buildStarted = false;
 
-  document.getElementById("dedication").classList.remove("show");
+function startBouquetBuild() {
+  buildProgress = 0;
+  buildStarted = true;
+  bouquetBuilt = false;
 
-  buildItems.forEach(mesh => {
-    mesh.scale.setScalar(0.001);
+  buildItems.forEach((item) => {
+    item.visible = false;
+    item.scale.setScalar(0.001);
   });
 
-  namePlane.scale.setScalar(0.001);
+  statusText.textContent = "الورد يتكوّن لج حبة حبة 🌷";
 }
+
+function animateBuild() {
+  if (!buildStarted) return;
+
+  buildProgress = Math.min(buildProgress + 0.009, 1);
+
+  const visibleCount = Math.floor(buildProgress * buildItems.length);
+
+  buildItems.forEach((item, index) => {
+    if (index < visibleCount) {
+      item.visible = true;
+      const target = item.userData.targetScale;
+      item.scale.setScalar(
+        THREE.MathUtils.lerp(item.scale.x, target, 0.18)
+      );
+    } else {
+      item.visible = false;
+    }
+  });
+
+  if (buildProgress >= 1) {
+    buildStarted = false;
+    bouquetBuilt = true;
+    statusText.textContent = "هذي لج يا فطوم، بكل حب ❤️";
+  }
+}
+
+/* =========================
+   فتح الهدية
+========================= */
 
 function showGift() {
-  if (unlocked) return;
-  unlocked = true;
-
   lockScreen.classList.add("unlocked");
-  document.getElementById("hud").classList.add("show");
-  document.getElementById("status").classList.add("show");
+  giftUI.classList.add("visible");
 
-  startBuild();
+  startBouquetBuild();
 
-  // محاولة تشغيل الموسيقى بعد ضغط المستخدم
-  audio.play().then(() => {
-    document.getElementById("audioBtn").textContent = "إيقاف الأغنية ♫";
-  }).catch(() => {
-    document.getElementById("audioBtn").textContent = "تشغيل الأغنية ♫";
-  });
+  // إظهار المشهد بعد فتح الرمز
+  controls.enabled = true;
 }
 
-// ======================================
-// PASSWORD KEYPAD
-// ======================================
+/* =========================
+   أزرار التحكم
+========================= */
 
-function updateDots() {
-  dots.forEach((dot, i) => {
-    dot.classList.toggle("filled", i < enteredCode.length);
-  });
-}
-
-function submitDigit(number) {
-  if (unlocked || enteredCode.length >= 4) return;
-
-  enteredCode += number;
-  updateDots();
-
-  if (enteredCode.length === 4) {
-    if (enteredCode === PASSWORD) {
-      message.textContent = "الهدية تنتظرج يا فطوم ♥";
-      loading.style.display = "block";
-
-      setTimeout(showGift, 450);
-    } else {
-      message.textContent = "مو هذا الرمز، حاولي مرة ثانية 🤭";
-
-      setTimeout(() => {
-        enteredCode = "";
-        updateDots();
-        message.textContent = "أربع أرقام تفصلج عن هديتج ♥";
-      }, 850);
-    }
-  }
-}
-
-document.querySelectorAll("[data-number]").forEach(button => {
-  button.addEventListener("click", () => {
-    submitDigit(button.dataset.number);
-  });
-});
-
-document.getElementById("deleteBtn").addEventListener("click", () => {
-  if (unlocked) return;
-  enteredCode = enteredCode.slice(0, -1);
-  updateDots();
-});
-
-document.getElementById("clearBtn").addEventListener("click", () => {
-  if (unlocked) return;
-  enteredCode = "";
-  updateDots();
-});
-
-// ======================================
-// BUTTONS
-// ======================================
-
-document.getElementById("replayBtn").addEventListener("click", () => {
-  if (unlocked) startBuild();
-});
-
-document.getElementById("autoBtn").addEventListener("click", event => {
-  spinning = !spinning;
-  event.target.textContent =
-    "الدوران: " + (spinning ? "تشغيل" : "إيقاف");
-});
-
-document.getElementById("audioBtn").addEventListener("click", async event => {
-  if (audio.paused) {
+musicBtn.addEventListener("click", async () => {
+  if (song.paused) {
     try {
-      await audio.play();
-      event.target.textContent = "إيقاف الأغنية ♫";
-    } catch {
-      event.target.textContent = "تعذر تشغيل الأغنية";
+      await song.play();
+      musicBtn.textContent = "⏸ إيقاف الأغنية";
+    } catch (error) {
+      musicBtn.textContent = "تعذر التشغيل، اضغطي مرة ثانية";
     }
   } else {
-    audio.pause();
-    event.target.textContent = "تشغيل الأغنية ♫";
+    song.pause();
+    musicBtn.textContent = "▶ تشغيل الأغنية";
   }
 });
 
-// ======================================
-// ANIMATION
-// ======================================
+song.addEventListener("play", () => {
+  musicBtn.textContent = "⏸ إيقاف الأغنية";
+});
 
-const ease = x => 1 - Math.pow(1 - x, 3);
+song.addEventListener("pause", () => {
+  musicBtn.textContent = "▶ تشغيل الأغنية";
+});
 
-function animate(now) {
-  const time = now * 0.001;
+rotateBtn.addEventListener("click", () => {
+  rotating = !rotating;
+  rotateBtn.textContent = rotating
+    ? "⏸ إيقاف الدوران"
+    : "🔄 تشغيل الدوران";
+});
 
-  // Ocean waves
+replayBtn.addEventListener("click", () => {
+  startBouquetBuild();
+});
+
+/* =========================
+   الحركة المستمرة
+========================= */
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const time = clock.getElapsedTime();
+
+  // تموجات البحر
   for (let i = 0; i < waterPositions.count; i++) {
-    const [x, , z] = originalWater[i];
+    const x = originalWater[i * 3];
+    const z = originalWater[i * 3 + 2];
 
     const wave =
-      Math.sin(x * 0.22 + time * 0.8) * 0.055 +
-      Math.cos(z * 0.3 + time * 0.65) * 0.045 +
-      Math.sin((x + z) * 0.12 + time) * 0.025;
+      Math.sin(x * 0.28 + time * 1.1) * 0.13 +
+      Math.cos(z * 0.24 + time * 0.8) * 0.1;
 
     waterPositions.setY(i, wave);
   }
@@ -684,66 +715,50 @@ function animate(now) {
   waterPositions.needsUpdate = true;
   waterGeometry.computeVertexNormals();
 
-  // Floating platform
-  platform.position.y = Math.sin(time * 0.8) * 0.06;
-
-  // Shimmering reflection
-  reflection.children.forEach((piece, i) => {
-    piece.material.opacity =
-      0.2 + (Math.sin(time * 2 + i) + 1) * 0.15;
+  // الشلالات
+  waterfalls.forEach((fall, index) => {
+    fall.material.opacity = 0.48 + Math.sin(time * 3 + index) * 0.1;
+    fall.position.y = -1.4 + Math.sin(time * 2 + index) * 0.05;
   });
 
-  // Floating particles
-  particles.forEach((p, i) => {
-    p.position.y += Math.sin(time * 1.3 + i) * 0.001;
-    p.rotation.x += 0.003;
-    p.rotation.y += 0.006;
-  });
+  // الورد
+  if (rotating && unlocked) {
+    bouquet.rotation.y += 0.003;
+  }
 
-  // Build sequence
-  if (building) {
-    const elapsed = (now - buildStart) / 1000;
-    const progress = Math.min(1, elapsed / 7);
+  bouquet.position.y = 0.55 + Math.sin(time * 1.2) * 0.08;
 
-    const visible = Math.floor(
-      ease(progress) * buildItems.length
-    );
+  // توهج القمر
+  moonGlow.scale.setScalar(1 + Math.sin(time * 0.8) * 0.025);
 
-    buildItems.forEach((mesh, i) => {
-      const local = Math.max(0, Math.min(1, visible - i));
-      mesh.scale.setScalar(ease(local));
-    });
+  // حركة الجزيئات
+  particleObjects.forEach((p) => {
+    p.position.y += p.userData.speed;
 
-    const nameProgress = ease(
-      Math.max(0, Math.min(1, (elapsed - 5.8) / 1.1))
-    );
-
-    namePlane.scale.setScalar(nameProgress);
-
-    if (elapsed > 8 && !finished) {
-      finished = true;
-      document.getElementById("dedication").classList.add("show");
+    if (p.position.y > 10) {
+      p.position.y = -1;
     }
+  });
 
-    if (elapsed > 9) building = false;
-  }
+  // حلقات المنصة
+  platformRing.rotation.z += 0.0015;
+  innerRing.rotation.z -= 0.001;
 
-  if (unlocked && spinning) {
-    bouquet.rotation.y += 0.0035;
-  }
-
+  animateBuild();
+  controls.update();
   renderer.render(scene, camera);
-  requestAnimationFrame(animate);
 }
 
-requestAnimationFrame(animate);
+animate();
 
-// ======================================
-// RESPONSIVE
-// ======================================
+/* =========================
+   توافق الشاشات
+========================= */
 
 window.addEventListener("resize", () => {
-  camera.aspect = innerWidth / innerHeight;
+  camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 });
