@@ -2,17 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080510">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#030206">
 <title>إلى فطوم 💗</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap');
 
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{
  margin:0;width:100%;height:100%;overflow:hidden;
- background:#080510;color:white;
+ background:#030206;color:#fff;
  font-family:'Cairo',sans-serif;
 }
 button{font-family:inherit;cursor:pointer}
@@ -22,273 +22,308 @@ button{font-family:inherit;cursor:pointer}
 #lockScreen{
  position:fixed;inset:0;z-index:100;
  display:grid;place-items:center;padding:20px;
- background:radial-gradient(circle at 50% 30%,#382044,#100b1c 55%,#05040a);
- transition:opacity 1s,visibility 1s;
+ background:radial-gradient(circle at 50% 25%,#3b1f49,#110a1d 58%,#040208);
+ transition:opacity .9s ease,visibility .9s ease;
 }
 #lockScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
 .lockCard{
- width:min(100%,350px);text-align:center;padding:28px 22px;
- border:1px solid #e6a3df44;border-radius:27px;
- background:#21142bbd;backdrop-filter:blur(20px);
- box-shadow:0 0 50px #d94bc522;
+ width:min(100%,355px);text-align:center;padding:28px 22px;
+ border:1px solid #f0aee844;border-radius:28px;
+ background:#21122ec7;backdrop-filter:blur(22px);
+ box-shadow:0 0 60px #d94bc526;
 }
-.lockFlower{font-size:43px}
-.lockCard h2{font:36px Amiri;margin:5px;color:#ffe2fa}
-.lockCard p{font-size:13px;color:#e6c9e4}
-.dots{display:flex;justify-content:center;gap:14px;margin:20px;direction:ltr}
-.dot{width:12px;height:12px;border:1px solid #f4a6e8;border-radius:50%}
-.dot.active{background:#ff8ce7;box-shadow:0 0 13px #ff6bdc}
-#keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;direction:ltr}
+.lockFlower{font-size:44px;filter:drop-shadow(0 0 14px #ff9ee666)}
+.lockCard h2{font:700 36px/1.2 'Amiri',serif;margin:6px 0;color:#ffe6fb}
+.lockCard p{font-size:13px;color:#e7c8e6;margin:0}
+.dots{display:flex;justify-content:center;gap:14px;margin:20px 0;direction:ltr}
+.dot{width:12px;height:12px;border:1.5px solid #f5a8eb;border-radius:50%;transition:.2s}
+.dot.active{background:#ff8ce7;box-shadow:0 0 14px #ff6bdc;transform:scale(1.15)}
+#keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr}
 #keypad button{
- min-height:52px;border:1px solid #ffffff24;border-radius:16px;
- background:#ffffff0b;color:white;font-size:19px;
- touch-action:manipulation;
+ min-height:54px;border:1px solid #ffffff24;border-radius:16px;
+ background:#ffffff0d;color:#fff;font-size:20px;touch-action:manipulation;
+ transition:transform .12s,background .2s;
 }
-#keypad button:active{background:#c45caa55;transform:scale(.95)}
-#keypad .utility{font-size:13px;color:#ffc4ef}
-#lockMessage{height:25px;margin-top:12px;color:#ffb8e9;font-size:12px}
+#keypad button:active{background:#c45caa66;transform:scale(.94)}
+#keypad .utility{font-size:13px;color:#ffc8f0}
+#lockMessage{min-height:24px;margin-top:12px;color:#ffb8e9;font-size:12.5px}
 
-/* الغرفة */
+/* الغرفة — ظلام حقيقي قبل التشغيل */
 #room{
  position:fixed;inset:0;overflow:hidden;
  opacity:0;visibility:hidden;
- background:
- radial-gradient(ellipse at 50% 80%,#35203b 0%,transparent 42%),
- radial-gradient(ellipse at 50% 20%,#21142e 0%,transparent 50%),
- linear-gradient(180deg,#080510,#100a1b 65%,#1c1021);
- transition:opacity 2s,visibility 2s;
+ background:radial-gradient(circle at 50% 58%,#0b0810 0%,#030205 68%,#010102 100%);
+ transition:opacity 1.2s ease,visibility 1.2s ease,background 1.8s ease;
 }
 #room.show{opacity:1;visibility:visible}
-.wall{
- position:absolute;inset:0;
+#room.lit{
  background:
- radial-gradient(ellipse at 50% 65%,#5a3450 0%,transparent 45%),
- linear-gradient(90deg,#090611,#1c1023 50%,#090611);
+  radial-gradient(circle at 50% 58%,#4c2a3a 0%,#241226 38%,#0d0713 78%,#050308 100%);
 }
-.wall:after{
- content:"";position:absolute;inset:0;
- background:repeating-linear-gradient(90deg,transparent 0 90px,#ffffff04 91px 92px);
- opacity:.5;
+
+/* طبقة الظلام اللي تنقشع وقت الإضاءة */
+.darkVeil{
+ position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:rgba(2,1,4,.76);
+ transition:opacity 1.8s ease;
 }
-.floor{
- position:absolute;bottom:0;left:-10%;width:120%;height:27%;
- background:linear-gradient(180deg,#211426,#08060e);
- transform:perspective(250px) rotateX(5deg);
- border-top:1px solid #d18ac022;
+#room.lit .darkVeil{opacity:0}
+
+/* هالة الضوء الدافئ */
+.ambientGlow{
+ position:absolute;left:50%;top:55%;
+ width:0;height:0;border-radius:50%;
+ transform:translate(-50%,-50%);
+ background:radial-gradient(circle,#ffda8a66 0%,#ff963c33 32%,#d84b8c14 58%,transparent 74%);
+ opacity:0;pointer-events:none;z-index:3;
+ transition:width 1.8s ease,height 1.8s ease,opacity 1.6s ease;
 }
-.roomTitle{
- position:absolute;top:22px;left:0;right:0;text-align:center;
- color:#e9c8e8;font-size:12px;letter-spacing:2px;
- text-shadow:0 0 15px #ff7ad9;
+#room.lit .ambientGlow{
+ width:min(145vw,860px);height:min(145vw,860px);opacity:1;
 }
+
 .window{
- position:absolute;top:13%;left:50%;transform:translateX(-50%);
- width: min(48vw,220px);height:190px;
- border:5px solid #5c3d61;border-radius:100px 100px 12px 12px;
- background:radial-gradient(circle at 50% 40%,#514268,#151329 65%);
- box-shadow:0 0 45px #a45cba22,inset 0 0 30px #080510;
- opacity:.7;
+ position:absolute;top:11%;left:50%;transform:translateX(-50%);
+ width:min(46vw,210px);height:175px;z-index:1;
+ border:4px solid #4a304f;border-radius:100px 100px 12px 12px;
+ background:radial-gradient(circle at 50% 40%,#3c3052,#0d0b1a 70%);
+ opacity:.25;transition:opacity 1.8s ease,box-shadow 1.8s ease;
 }
-.window:before,.window:after{
- content:"";position:absolute;background:#77517b66;
+#room.lit .window{
+ opacity:.8;
+ box-shadow:0 0 45px #b962a833,inset 0 0 30px #080510;
 }
+.window:before,.window:after{content:"";position:absolute;background:#77517b55}
 .window:before{width:3px;height:100%;left:50%}
 .window:after{height:3px;width:100%;top:50%}
 
-.lightGlow{
- position:absolute;left:50%;top:56%;
- width:0;height:0;border-radius:50%;
- transform:translate(-50%,-50%);
- background:radial-gradient(circle,#ffd58a44,#f6a34c1b 35%,transparent 70%);
- transition:width 2s,height 2s;
- pointer-events:none;
+.topHint{
+ position:absolute;top:22px;left:0;right:0;z-index:15;
+ text-align:center;font-size:12.5px;color:#f3d4ee;
+ text-shadow:0 0 16px #ff7ad988;padding:0 16px;
 }
-#room.lit .lightGlow{width:650px;height:650px}
-#room.lit{background:#100a17}
 
-/* الشمعة */
-.candleArea{
- position:absolute;left:50%;top:53%;
+/* الشمعة والذوبان */
+.candleStage{
+ position:absolute;left:50%;top:52%;
  transform:translate(-50%,-50%);
- width:160px;height:240px;
+ width:180px;height:240px;z-index:10;
  display:flex;justify-content:center;align-items:flex-end;
 }
 .plate{
- position:absolute;bottom:0;width:150px;height:22px;
- border-radius:50%;
- background:linear-gradient(#d4a8a2,#63404a 55%,#21151e);
- box-shadow:0 8px 20px #0009,0 0 15px #f5b2a622;
+ position:absolute;bottom:0;width:158px;height:24px;border-radius:50%;
+ background:radial-gradient(circle at 50% 35%,#73564c,#2c1e20 72%,#120c10);
+ box-shadow:0 12px 26px #000000cc;
 }
-.candle{
- position:absolute;bottom:13px;width:65px;height:145px;
- border-radius:13px 13px 8px 8px;
- background:linear-gradient(90deg,#a96d72,#f5d2c0 25%,#fff0d8 55%,#b77d7d);
- box-shadow:inset -9px 0 14px #71414c55,0 0 18px #ffca9a22;
+.candleBody{
+ position:relative;
+ width:68px;height:152px;margin-bottom:11px;
+ border-radius:12px 12px 8px 8px;
+ background:linear-gradient(90deg,#6e4440 0%,#d7b095 24%,#f5e3cd 54%,#b58170 82%,#613b39 100%);
+ box-shadow:inset -10px 0 16px #2a141555;
+ transition:height 1.8s ease,filter 1.6s ease;
+ filter:brightness(.55);
 }
-.candle:before{
- content:"";position:absolute;top:-5px;left:0;right:0;height:13px;
- border-radius:50%;
- background:linear-gradient(90deg,#bd8584,#fff0dc,#d5a3a0);
+#room.lit .candleBody{
+ filter:brightness(1.06);
+ box-shadow:inset -10px 0 16px #3f222355,0 0 28px #ffbe7344;
 }
-.wax{
- position:absolute;top:2px;left:10px;width:13px;height:25px;
- border-radius:0 0 12px 12px;background:#f4d6c5;
+.candleBody::before{
+ content:"";position:absolute;top:-6px;left:0;right:0;height:14px;border-radius:50%;
+ background:linear-gradient(90deg,#a67066,#fff2e0,#b98e7c);
 }
+.meltDrip{
+ position:absolute;top:2px;width:11px;border-radius:0 0 10px 10px;
+ background:linear-gradient(180deg,#fff3e2,#e6bfa3);
+ opacity:.92;transition:height 2.5s ease;
+}
+.meltDrip.d1{left:9px;height:26px}
+.meltDrip.d2{right:13px;height:16px}
+.meltDrip.d3{left:29px;height:11px}
+
 .wick{
- position:absolute;bottom:155px;width:4px;height:16px;
- background:#24151a;border-radius:5px;
+ position:absolute;bottom:161px;width:4px;height:16px;
+ background:#231417;border-radius:4px;
+ transition:bottom 1.8s ease;
 }
-.flame{
- position:absolute;bottom:166px;width:23px;height:39px;
- border-radius:80% 10% 70% 70%;
- transform:rotate(0deg);
- background:linear-gradient(#fff9c4,#ffc45d 55%,#ed6730);
- filter:blur(.3px);
- opacity:0;
- transform-origin:bottom center;
-}
-#room.lit .flame{
- opacity:1;
- animation:flicker .16s infinite alternate;
-}
-@keyframes flicker{
- from{transform:rotate(-5deg) scale(.95);filter:drop-shadow(0 0 10px #ffb34d)}
- to{transform:rotate(5deg) scale(1.08);filter:drop-shadow(0 0 22px #ffb34d)}
-}
-#room.lit .candleArea{
- filter:drop-shadow(0 0 30px #ffb45a);
-}
-
-/* علبة الكبريت والعود */
-.matchbox{
- position:absolute;bottom:13%;left:50%;
- transform:translateX(-50%);
- width:115px;height:48px;border-radius:7px;
- border:1px solid #e3a3a366;
- background:linear-gradient(135deg,#782b54,#30152e);
- box-shadow:0 8px 25px #0008,0 0 20px #d75b9d22;
- color:#ffe2f5;font-size:12px;
-}
-.matchbox:before{
- content:"♡";font-size:20px;margin-left:7px;
-}
-.match{
- position:absolute;z-index:20;bottom:calc(13% + 55px);
- left:50%;width:8px;height:65px;
- border-radius:5px;
- background:linear-gradient(90deg,#9b6039,#f4c28c,#9b6039);
- transform:translateX(-50%);
- opacity:0;touch-action:none;
-}
-.match:before{
- content:"";position:absolute;top:-7px;left:-2px;
- width:12px;height:13px;border-radius:50%;
- background:#692c30;
-}
-.match.burning:before{
- background:radial-gradient(circle,#fffbd0 0%,#ffb23e 45%,#e94a22 75%);
- box-shadow:0 0 15px 6px #ff9b38;
-}
-.match.ready{opacity:1}
-.match.holding{z-index:50}
-
-/* الإصبع */
-.finger{
- position:absolute;bottom:calc(13% + 100px);left:calc(50% + 75px);
- font-size:40px;z-index:25;
- animation:point 1s infinite alternate;
- filter:drop-shadow(0 0 10px #ff9bdc);
+.flameWrap{
+ position:absolute;bottom:170px;width:36px;height:62px;
+ display:flex;justify-content:center;align-items:flex-end;
+ opacity:0;transform:scale(.4);transform-origin:bottom center;
+ transition:opacity .5s ease,transform .5s ease,bottom 1.8s ease;
  pointer-events:none;
 }
-@keyframes point{
- from{transform:translate(-5px,0)}
- to{transform:translate(8px,12px)}
+#room.lit .flameWrap{
+ opacity:1;transform:scale(1);
+ animation:flameSway 2.2s ease-in-out infinite alternate;
 }
-.instruction{
- position:absolute;bottom:8%;left:0;right:0;text-align:center;
- font-size:13px;color:#f6d8ef;text-shadow:0 0 12px #e96acb;
- padding:0 15px;
+.flame{
+ width:22px;height:44px;
+ border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
+ background:radial-gradient(circle at 50% 78%,#fff 0%,#ffe58f 38%,#ff9a2e 74%,#e84c1e 100%);
+ box-shadow:0 0 18px #ffae38,0 0 42px #ff7b1c,0 0 80px #ff550077;
+ animation:flicker .14s infinite alternate;
+}
+@keyframes flicker{
+ from{transform:scaleX(.95) scaleY(1) rotate(-2deg)}
+ to{transform:scaleX(1.06) scaleY(1.08) rotate(2.5deg)}
+}
+@keyframes flameSway{
+ from{transform:translateX(-2px) rotate(-2deg)}
+ to{transform:translateX(2px) rotate(2deg)}
 }
 
-/* الرسالة المقفلة */
+/* دخان الانطفاء */
+.smoke{
+ position:absolute;bottom:172px;left:50%;
+ width:16px;height:75px;transform:translateX(-50%);
+ opacity:0;pointer-events:none;filter:blur(7px);
+ background:linear-gradient(to top,rgba(230,230,245,.6),rgba(170,170,190,.15),transparent);
+ transition:opacity .7s ease;
+}
+#room.smoked .smoke{
+ opacity:1;animation:smokeRise 3.2s ease-out forwards;
+}
+@keyframes smokeRise{
+ 0%{transform:translate(-50%,8px) scaleX(.7);opacity:.8}
+ 100%{transform:translate(-50%,-60px) scaleX(2.6);opacity:0}
+}
+
+/* ذوبان الشمعة */
+#room.melted .candleBody{height:98px}
+#room.melted .meltDrip.d1{height:58px}
+#room.melted .meltDrip.d2{height:44px}
+#room.melted .meltDrip.d3{height:36px}
+#room.melted .wick,#room.melted .flameWrap,#room.melted .smoke{bottom:107px}
+
+/* الرسالة المختومة */
 .sealed{
- position:absolute;left:50%;top:76%;
- transform:translate(-50%,-50%) scale(.7);
- width:175px;height:115px;border:1px solid #f2c0e477;
- border-radius:10px;
- background:linear-gradient(145deg,#f5d9df,#c98da8);
- color:#66344e;
- box-shadow:0 12px 35px #0008,0 0 25px #f5a5db33;
+ position:absolute;left:50%;top:74%;
+ transform:translate(-50%,-50%) scale(.75);
+ width:190px;height:112px;z-index:16;
+ border:1px solid #f7d5e899;border-radius:12px;
+ background:linear-gradient(145deg,#f8dde4,#ca8da9);
+ color:#5f2c46;
+ box-shadow:0 12px 35px #000000aa,0 0 28px #f5a5db44;
  opacity:0;visibility:hidden;
- transition:all 1s;
+ transition:all .9s cubic-bezier(.2,.85,.25,1);
 }
 .sealed.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
-.sealed:before{
- content:"";position:absolute;inset:0;
- background:linear-gradient(145deg,transparent 49%,#9e617c 50%,transparent 51%);
- opacity:.35;
+.sealed::before{
+ content:"";position:absolute;inset:0;border-radius:12px;
+ background:linear-gradient(145deg,transparent 48%,#9e617c55 50%,transparent 52%);
 }
 .seal{
- position:absolute;left:50%;top:50%;
- transform:translate(-50%,-50%);
- width:40px;height:40px;border-radius:50%;
- display:grid;place-items:center;
- background:radial-gradient(circle,#e9a5bd,#8c3d61);
- color:white;font-size:20px;
- box-shadow:0 0 18px #a33d68;
+ position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+ width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#ff6b7a,#9c1c2e 72%,#5c0c18);
+ color:#fff;font-size:18px;box-shadow:0 0 18px #9c1c2e88;
 }
 .sealed span{
- position:absolute;bottom:9px;left:0;right:0;
- font-size:11px;text-align:center;
+ position:absolute;bottom:8px;left:0;right:0;text-align:center;
+ font-size:11.5px;font-weight:600;
 }
 
-/* الرسالة المفتوحة */
+/* نافذة الرسالة المفتوحة (قراءة مريحة + كتابة حرف بحرف) */
 #letterOverlay{
  position:fixed;inset:0;z-index:60;
  display:grid;place-items:center;padding:18px;
- background:#080510eF;
+ background:rgba(6,3,12,.88);backdrop-filter:blur(6px);
  opacity:0;visibility:hidden;
- transition:opacity .8s,visibility .8s;
+ transition:opacity .7s ease,visibility .7s ease;
 }
 #letterOverlay.open{opacity:1;visibility:visible}
-.letter{
- width:min(100%,390px);max-height:85vh;overflow:auto;
- padding:28px 22px;text-align:center;
- border:1px solid #e8b4d6;
- border-radius:13px;
- background:linear-gradient(145deg,#fff0e8,#f2d5e1 55%,#dcaec7);
- color:#613b51;
- box-shadow:0 0 60px #e88acb55;
- transform:rotateY(75deg) scale(.6);
- transition:transform 1s cubic-bezier(.2,.8,.2,1);
+.parchment{
+ width:min(100%,410px);max-height:84vh;overflow:auto;
+ position:relative;padding:28px 22px 24px;text-align:center;
+ border-radius:14px;border:1px solid #f7dfbeaa;
+ background:
+  radial-gradient(circle at 12% 18%,#fff7e888,transparent 40%),
+  radial-gradient(circle at 88% 82%,#9b624328,transparent 45%),
+  linear-gradient(155deg,#faf0df 0%,#ecd0ad 58%,#d9ae84 100%);
+ color:#48271b;
+ box-shadow:0 20px 60px #000000cc,0 0 55px #ffbe6b33;
+ transform:rotateY(65deg) scale(.7);
+ transition:transform .9s cubic-bezier(.2,.85,.25,1);
 }
-#letterOverlay.open .letter{transform:rotateY(0) scale(1)}
-.letter .flower{font-size:32px}
-.letter h2{font:35px Amiri;color:#873f69;margin:5px}
-.letter p{font:19px/2 Amiri;margin:12px 0}
-.letter .signature{font-size:22px;color:#a3477d}
+#letterOverlay.open .parchment{transform:rotateY(0) scale(1)}
+.parchment::before{
+ content:"";position:absolute;inset:7px;border-radius:9px;
+ border:1px dashed #7a492d44;pointer-events:none;
+}
+.letterFlower{font-size:28px;margin-bottom:4px}
+.letterTitle{font:700 33px/1.2 'Amiri',serif;color:#6c2d23;margin:0 0 12px}
+.letterBody{
+ font:400 19.5px/1.95 'Amiri',serif;
+ margin:0;white-space:pre-line;text-align:center;
+}
+.caret{
+ display:inline-block;width:2px;height:1.1em;
+ background:#7a2d23;vertical-align:-3px;margin-right:2px;
+ animation:blink .8s infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.letterSig{
+ margin-top:16px;font:700 22px 'Amiri',serif;color:#822f2b;
+ opacity:0;transition:opacity .9s ease;
+}
+.letterSig.show{opacity:1}
 .closeLetter{
- border:1px solid #9c5c7d;background:#a75b83;color:white;
- border-radius:25px;padding:9px 25px;margin-top:10px;
+ margin-top:16px;border:1px solid #8a4a3c;background:#7c3832;color:#fff;
+ border-radius:25px;padding:9px 26px;font-size:13px;
 }
 
-/* القلوب */
+/* أدوات التحكم */
+.controls{
+ position:absolute;bottom:20px;left:0;right:0;z-index:20;
+ display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 16px;
+}
+.rowBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.matchbox{
+ height:46px;padding:0 20px;border-radius:14px;
+ border:1px solid #f0b5d866;
+ background:linear-gradient(135deg,#782b54,#2f142e);
+ color:#ffe6f7;font-size:13px;
+ box-shadow:0 8px 24px #000000cc,0 0 18px #d75b9d33;
+}
+.extBtn{
+ height:46px;padding:0 16px;border-radius:14px;
+ border:1px solid #ffffff2b;background:#ffffff14;
+ color:#f3d8ee;font-size:12.5px;
+}
+.match{
+ position:fixed;z-index:50;width:10px;height:72px;border-radius:6px;
+ background:linear-gradient(90deg,#935933,#f5c592,#935933);
+ opacity:0;pointer-events:none;touch-action:none;
+ transform:translate(-50%,-50%) rotate(22deg);
+}
+.match.ready{opacity:1;pointer-events:auto}
+.match::before{
+ content:"";position:absolute;top:-8px;left:-2px;width:14px;height:14px;border-radius:50%;
+ background:#6d282c;
+}
+.match.burning::before{
+ background:radial-gradient(circle,#fffce0 0%,#ffb43b 48%,#e8481d 80%);
+ box-shadow:0 0 18px 7px #ff9d36;
+}
+.instruction{
+ font-size:12.5px;color:#f5d5ef;
+ text-shadow:0 0 12px #e96acb99;text-align:center;
+}
+
+/* قلوب خفيفة */
 .heart{
- position:absolute;bottom:-30px;z-index:10;
+ position:absolute;bottom:-24px;z-index:6;
  color:#ff9bdb;pointer-events:none;
- animation:rise 6s linear forwards;
- text-shadow:0 0 15px #ff67d4;
+ animation:rise 6.5s linear forwards;
+ text-shadow:0 0 14px #ff67d4;
 }
 @keyframes rise{
- to{transform:translateY(-110vh) rotate(360deg);opacity:0}
+ to{transform:translateY(-112vh) rotate(360deg);opacity:0}
 }
-@media(max-height:650px){
- .candleArea{top:48%;transform:translate(-50%,-50%) scale(.8)}
- .matchbox{bottom:10%}
- .match{bottom:calc(10% + 55px)}
- .finger{bottom:calc(10% + 100px)}
- .instruction{bottom:5%}
- .sealed{top:76%}
+@media(max-height:680px){
+ .candleStage{top:46%;transform:translate(-50%,-50%) scale(.84)}
+ .sealed{top:72%}
 }
 </style>
 </head>
@@ -316,57 +351,45 @@ button{font-family:inherit;cursor:pointer}
 </section>
 
 <main id="room">
- <div class="wall"></div>
  <div class="window"></div>
- <div class="floor"></div>
- <div class="lightGlow"></div>
- <div class="roomTitle">✦ لحظة صغيرة لج يا فطوم ✦</div>
+ <div class="darkVeil"></div>
+ <div class="ambientGlow"></div>
+ <div class="topHint">✦ لحظة صغيرة لج يا فطوم ✦</div>
 
- <div class="candleArea">
-  <div class="plate"></div>
-  <div class="candle"><div class="wax"></div></div>
+ <div class="candleStage" id="candleStage">
+  <div class="smoke" id="smoke"></div>
+  <div class="flameWrap" id="flameWrap"><div class="flame"></div></div>
   <div class="wick"></div>
-  <div class="flame"></div>
+  <div class="candleBody">
+   <div class="meltDrip d1"></div>
+   <div class="meltDrip d2"></div>
+   <div class="meltDrip d3"></div>
+  </div>
+  <div class="plate"></div>
  </div>
-
- <button class="matchbox" id="matchbox">عود كبريت</button>
- <div class="match" id="match"></div>
- <div class="finger" id="finger">👆🏻</div>
- <div class="instruction" id="instruction">اضغطي على علبة الكبريت عشان تطلعين عود ✨</div>
 
  <button class="sealed" id="sealed">
   <div class="seal">♥</div>
-  <span>رسالة صغيرة لج يا فطوم</span>
+  <span>رسالة مخبيتها لج… افتحيها 🤍</span>
  </button>
+
+ <div class="match" id="match"></div>
+
+ <div class="controls">
+  <div class="rowBtns">
+   <button class="matchbox" id="matchbox">♡ طلعي عود كبريت</button>
+   <button class="extBtn hidden" id="blowBtn">انفخي الشمعة 💨</button>
+  </div>
+  <div class="instruction" id="instruction">المكان ظلام… طلعي عود الكبريت واسحبيه للشمعة 🕯️</div>
+ </div>
 </main>
 
 <section id="letterOverlay">
- <article class="letter">
-  <div class="flower">💗 🕯️ 💗</div>
-  <h2>إلى فطوم الحلوة</h2>
-  <p>
-   يا أجمل صدفة وأحلى تفاصيل أيامي...
-   <br>
-   قبل لا تبدأ سنة جديدة، أبيج تعرفين إن وجودج بحياتي من الأشياء اللي أحمد ربي عليها.
-   <br><br>
-   أتمنى لج سنة كلها فرح وراحة بال وضحكات ما توقف،
-   سنة تتحقق فيها أمنياتج وحدة وحدة،
-   وما تشوف عيونج إلا السعادة.
-   <br><br>
-   يا فطوم، إنتي مو بس حلوة بعيوني،
-   إنتي لج مكانة ما يشبهها أحد،
-   وضحكتج لها طعم غير،
-   ووجودج يخلي أبسط الأيام أحلى.
-   <br><br>
-   وإذا كانت السنة اللي راحت فيها لحظات حلوة،
-   فأنا أتمنى السنة اليديدة تكون أجمل علينا،
-   ونصنع فيها ذكريات تظل بقلوبنا.
-   <br><br>
-   كل عام وإنتي حبيبتي،
-   وكل عام وإنتي بخير،
-   وكل عام وإنتي أجمل من كل عام.
-  </p>
-  <div class="signature">أحبج يا فطوم 🤍</div>
+ <article class="parchment">
+  <div class="letterFlower">💗 🕯️ 💗</div>
+  <h2 class="letterTitle">إلى فطوم الحلوة</h2>
+  <p class="letterBody" id="letterBody"></p><span class="caret" id="caret"></span>
+  <div class="letterSig" id="letterSig">أحبج يا فطوم 🤍</div>
   <button class="closeLetter" id="closeLetter">سكرّي الرسالة</button>
  </article>
 </section>
@@ -378,167 +401,212 @@ button{font-family:inherit;cursor:pointer}
 <script>
 (() => {
  const PASSWORD = "0306";
+ const LETTER_TEXT =
+`يا أجمل صدفة وأحلى تفاصيل أيامي...
+قبل لا تبدأ سنة جديدة، أبيج تعرفين إن وجودج بحياتي من الأشياء اللي أحمد ربي عليها.
+
+أتمنى لج سنة كلها فرح وراحة بال وضحكات ما توقف،
+سنة تتحقق فيها أمنياتج وحدة وحدة،
+وما تشوف عيونج إلا السعادة.
+
+يا فطوم، إنتي مو بس حلوة بعيوني،
+إنتي لج مكانة ما يشبهها أحد،
+وضحكتج لها طعم غير،
+ووجودج يخلي أبسط الأيام أحلى.
+
+وإذا كانت السنة اللي راحت فيها لحظات حلوة،
+فأنا أتمنى السنة اليديدة تكون أجمل علينا،
+ونصنع فيها ذكريات تظل بقلوبنا.
+
+كل عام وإنتي حبيبتي،
+وكل عام وإنتي بخير،
+وكل عام وإنتي أجمل من كل عام.`;
+
  const lock = document.getElementById("lockScreen");
  const dots = [...document.querySelectorAll(".dot")];
  const keypad = document.getElementById("keypad");
  const lockMessage = document.getElementById("lockMessage");
  const room = document.getElementById("room");
  const matchbox = document.getElementById("matchbox");
+ const blowBtn = document.getElementById("blowBtn");
  const match = document.getElementById("match");
- const finger = document.getElementById("finger");
  const instruction = document.getElementById("instruction");
  const sealed = document.getElementById("sealed");
  const overlay = document.getElementById("letterOverlay");
+ const letterBody = document.getElementById("letterBody");
+ const letterSig = document.getElementById("letterSig");
+ const caret = document.getElementById("caret");
+ const candleStage = document.getElementById("candleStage");
  const song = document.getElementById("song");
 
  let entered = "";
  let opened = false;
- let matchLit = false;
- let candleLit = false;
+ let matchReady = false;
  let dragging = false;
- let heartsStarted = false;
+ let candleLit = false;
+ let typingTimer = null;
+ let meltTimer = null;
+ let heartsTimer = null;
 
- function drawDots(){
-  dots.forEach((dot,i)=>dot.classList.toggle("active",i<entered.length));
- }
+ const drawDots = () => dots.forEach((d,i)=>d.classList.toggle("active",i<entered.length));
 
- function reset(){
-  entered="";
-  drawDots();
- }
+ keypad.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if(!btn || opened) return;
 
- keypad.addEventListener("click",e=>{
-  const btn=e.target.closest("button");
-  if(!btn || opened)return;
-
-  if(btn.dataset.num!==undefined){
-   if(entered.length>=4)return;
-   entered+=btn.dataset.num;
+  if(btn.dataset.num !== undefined){
+   if(entered.length >= 4) return;
+   entered += btn.dataset.num;
    drawDots();
-  }else if(btn.dataset.action==="delete"){
-   entered=entered.slice(0,-1);
-   drawDots();
-   lockMessage.textContent="";
-   return;
-  }else if(btn.dataset.action==="clear"){
-   reset();
-   lockMessage.textContent="";
-   return;
+  } else if(btn.dataset.action === "delete"){
+   entered = entered.slice(0,-1);
+   drawDots(); lockMessage.textContent = ""; return;
+  } else if(btn.dataset.action === "clear"){
+   entered = ""; drawDots(); lockMessage.textContent = ""; return;
   }
 
-  if(entered.length===4){
-   if(entered===PASSWORD){
-    opened=true;
-    lockMessage.textContent="صح عليج يا فطوم 💗";
+  if(entered.length === 4){
+   if(entered === PASSWORD){
+    opened = true;
+    lockMessage.textContent = "صح عليج يا فطوم 💗";
     lock.classList.add("hide");
     room.classList.add("show");
     song.play().catch(()=>{});
-   }else{
-    lockMessage.textContent="مو هذا الرمز… جربي مرة ثانية 🤭";
-    setTimeout(()=>{
-     reset();
-     lockMessage.textContent="";
-    },850);
+   } else {
+    lockMessage.textContent = "مو هذا الرمز… جربي مرة ثانية 🤭";
+    setTimeout(()=>{ entered=""; drawDots(); lockMessage.textContent=""; },850);
    }
   }
  });
 
- function createHeart(){
-  const h=document.createElement("div");
-  h.className="heart";
-  h.textContent=["♡","♥","✧","💗"][Math.floor(Math.random()*4)];
-  h.style.left=Math.random()*100+"%";
-  h.style.fontSize=(12+Math.random()*19)+"px";
-  h.style.animationDuration=(4+Math.random()*4)+"s";
+ function startTypewriter(){
+  clearTimeout(typingTimer);
+  letterBody.textContent = "";
+  letterSig.classList.remove("show");
+  caret.style.display = "inline-block";
+  let i = 0;
+
+  const step = () => {
+   if(i < LETTER_TEXT.length){
+    letterBody.textContent += LETTER_TEXT[i++];
+    const delay = LETTER_TEXT[i-1] === "\n" ? 130 : 28;
+    typingTimer = setTimeout(step, delay);
+   } else {
+    caret.style.display = "none";
+    letterSig.classList.add("show");
+   }
+  };
+  step();
+ }
+
+ function spawnHeart(){
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = ["♡","♥","✧","💗"][Math.floor(Math.random()*4)];
+  h.style.left = (8 + Math.random()*84) + "%";
+  h.style.fontSize = (12 + Math.random()*16) + "px";
+  h.style.animationDuration = (5 + Math.random()*3.5) + "s";
   room.appendChild(h);
-  setTimeout(()=>h.remove(),8000);
+  setTimeout(()=>h.remove(), 9000);
  }
 
- function startHearts(){
-  if(heartsStarted)return;
-  heartsStarted=true;
-  setInterval(createHeart,700);
+ function resetMatchPosition(){
+  const r = matchbox.getBoundingClientRect();
+  match.style.left = (r.left + r.width/2) + "px";
+  match.style.top = (r.top - 48) + "px";
  }
 
- matchbox.addEventListener("click",()=>{
-  if(candleLit || matchLit)return;
-  matchLit=true;
+ matchbox.addEventListener("click", () => {
+  if(candleLit || matchReady) return;
+  matchReady = true;
+  resetMatchPosition();
   match.classList.add("ready","burning");
-  finger.style.display="none";
-  matchbox.style.opacity=".45";
-  instruction.textContent="الحين اسحبي عود الكبريت باتجاه فتيلة الشمعة 🕯️";
+  instruction.textContent = "اسحبي عود الكبريت نحو فتيلة الشمعة 🕯️";
  });
 
  function moveMatch(x,y){
-  const rect=room.getBoundingClientRect();
-  match.style.left=(x-rect.left)+"px";
-  match.style.top=(y-rect.top-30)+"px";
-  match.style.bottom="auto";
-  match.style.transform="translateX(-50%) rotate(18deg)";
+  match.style.left = x + "px";
+  match.style.top = (y - 26) + "px";
  }
 
- match.addEventListener("pointerdown",e=>{
-  if(!matchLit || candleLit)return;
-  dragging=true;
-  match.classList.add("holding");
+ match.addEventListener("pointerdown", e => {
+  if(!matchReady || candleLit) return;
+  dragging = true;
   match.setPointerCapture(e.pointerId);
-  moveMatch(e.clientX,e.clientY);
+  moveMatch(e.clientX, e.clientY);
  });
 
- match.addEventListener("pointermove",e=>{
-  if(dragging)moveMatch(e.clientX,e.clientY);
+ match.addEventListener("pointermove", e => {
+  if(dragging) moveMatch(e.clientX, e.clientY);
  });
 
  function lightCandle(){
-  if(candleLit)return;
-  candleLit=true;
-  dragging=false;
+  if(candleLit) return;
+  candleLit = true;
+  dragging = false;
+  matchReady = false;
+  match.classList.remove("ready","burning");
+  room.classList.remove("smoked");
   room.classList.add("lit");
-  match.style.opacity="0";
-  matchbox.style.opacity=".25";
-  instruction.textContent="يا سلام… نورج وصل للشمعة 💗";
-  startHearts();
+  blowBtn.classList.remove("hidden");
+  instruction.textContent = "يا سلام… نورج نوّر المكان 💗";
 
   setTimeout(()=>{
-   sealed.classList.add("show");
-   instruction.textContent="في رسالة مخبيتها لج… اضغطي عليها 🤍";
-  },1800);
+   if(candleLit){
+    sealed.classList.add("show");
+    instruction.textContent = "في رسالة مخبيتها لج… اضغطي عليها 🤍";
+   }
+  }, 1300);
+
+  clearTimeout(meltTimer);
+  meltTimer = setTimeout(()=>room.classList.add("melted"), 6000);
+
+  if(!heartsTimer) heartsTimer = setInterval(spawnHeart, 900);
  }
 
- match.addEventListener("pointerup",e=>{
-  if(!dragging)return;
-  dragging=false;
-  const candleRect=document.querySelector(".candle").getBoundingClientRect();
-  const near=
-   e.clientX>candleRect.left-55 &&
-   e.clientX<candleRect.right+55 &&
-   e.clientY>candleRect.top-80 &&
-   e.clientY<candleRect.bottom+30;
+ match.addEventListener("pointerup", e => {
+  if(!dragging) return;
+  dragging = false;
+  const stage = candleStage.getBoundingClientRect();
+  const near =
+   e.clientX > stage.left - 45 &&
+   e.clientX < stage.right + 45 &&
+   e.clientY > stage.top - 70 &&
+   e.clientY < stage.bottom - 35;
 
-  if(near)lightCandle();
-  else{
-   match.classList.remove("holding");
-   match.style.left="50%";
-   match.style.top="auto";
-   match.style.bottom="calc(13% + 55px)";
-   match.style.transform="translateX(-50%)";
+  if(near) lightCandle();
+  else resetMatchPosition();
+ });
+
+ sealed.addEventListener("click", () => {
+  if(!candleLit) return;
+  overlay.classList.add("open");
+  startTypewriter();
+ });
+
+ document.getElementById("closeLetter").addEventListener("click", () => {
+  overlay.classList.remove("open");
+  clearTimeout(typingTimer);
+ });
+ overlay.addEventListener("click", e => {
+  if(e.target === overlay){
+   overlay.classList.remove("open");
+   clearTimeout(typingTimer);
   }
  });
 
- sealed.addEventListener("click",()=>{
-  if(!candleLit)return;
-  overlay.classList.add("open");
-  startHearts();
- });
-
- document.getElementById("closeLetter").addEventListener("click",()=>{
+ blowBtn.addEventListener("click", () => {
+  if(!candleLit) return;
+  candleLit = false;
+  clearTimeout(typingTimer);
   overlay.classList.remove("open");
- });
- overlay.addEventListener("click",e=>{
-  if(e.target===overlay)overlay.classList.remove("open");
+  sealed.classList.remove("show");
+  room.classList.remove("lit");
+  room.classList.add("smoked");
+  blowBtn.classList.add("hidden");
+  instruction.textContent = "انطفت الشمعة ورجع الظلام… ولعيها من جديد 🕯️";
  });
 })();
 </script>
-
 </body>
 </html>
